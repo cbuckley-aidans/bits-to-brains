@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keyboard Shortcuts: Fast Finisher Challenges</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%231b1f45"/><path d="M15 31 L27 43 L49 19" fill="none" stroke="%23ea008a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="52" width="40" height="5" rx="2.5" fill="%23fff" opacity=".25"/><rect x="12" y="52" width="26" height="5" rx="2.5" fill="%23fff"/></svg>'>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --navy: #1b1f45;
+        --pink: #ea008a;
+        --mid-grey: #9a9a9a;
+        --light-grey: #e8e8e8;
+        --blank: #f0f3f6;
+        --tint: #e9ecf5;
+        --cond: 'Barlow Condensed', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { font-family: 'Barlow', 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #eaeaea; color: var(--navy);
+        display: flex; align-items: center; justify-content: center; overflow: hidden; -webkit-user-select: none; user-select: none; }
+    .stage { width: 1280px; height: 720px; background: #fff; border-top: 6px solid var(--navy); position: relative; padding: 36px 64px 0; flex-shrink: 0; overflow: hidden; transform-origin: center; }
+    .top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 4px solid var(--navy); padding-bottom: 12px; }
+    .sheet-title { font-family: var(--cond); font-size: 44px; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; margin: 0; line-height: 1; }
+    .sheet-title span { color: var(--pink); }
+    .counter { font-family: var(--cond); font-size: 22px; font-weight: 800; letter-spacing: .08em; color: var(--mid-grey); text-transform: uppercase; }
+    .counter b { color: var(--navy); }
+    .content { position: absolute; left: 64px; right: 64px; top: 124px; bottom: 108px; }
+    .caption { position: absolute; left: 64px; right: 64px; bottom: 28px; min-height: 60px; display: flex; align-items: center; gap: 16px; font-size: 25px; font-weight: 500; line-height: 1.32; }
+    .caption::before { content: ''; width: 10px; height: 10px; background: var(--pink); flex-shrink: 0; }
+    .caption .txt { flex: 1; }
+    .caption b { color: var(--pink); font-weight: 800; }
+    .caption b.no { color: var(--navy); }
+    .caption .in { animation: capIn .45s var(--ease); display: block; }
+    @keyframes capIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--pink); width: 0; transition: width .6s var(--ease); }
+
+    .next { font-family: var(--cond); font-size: 26px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--pink); color: #fff;
+        border: none; border-radius: 8px; padding: 12px 30px; cursor: pointer; flex-shrink: 0; }
+    .next[hidden] { display: none; }
+    .next:disabled { background: #c3c6d0; cursor: default; }
+    button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+    .next:focus-visible { outline-color: var(--navy); }
+    .pop-in { animation: capIn .45s var(--ease); }
+    @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+    /* key caps in text */
+    kbd { display: inline-block; font-family: inherit; font-size: .8em; font-weight: 700; line-height: 1.15; color: var(--navy); background: #fff; border: 2px solid var(--navy); border-bottom-width: 4px;
+        border-radius: 6px; padding: .06em .42em .02em; white-space: nowrap; vertical-align: .08em; }
+    kbd svg { display: inline-block; vertical-align: -.06em; margin-right: .28em; }
+    .kc { white-space: nowrap; }
+    .kc i { font-style: normal; font-weight: 700; margin: 0 .18em; }
+
+    /* question frame */
+    .q { display: flex; flex-direction: column; height: 100%; }
+    .qhead { display: flex; align-items: center; gap: 18px; }
+    .qtitle { font-size: 40px; font-weight: 800; line-height: 1.15; }
+    .tchip { font-family: var(--cond); font-size: 20px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pink); border: 3px solid var(--pink); border-radius: 6px; padding: 3px 12px 2px; }
+    .sctag { margin-left: auto; font-family: var(--cond); font-size: 20px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); box-shadow: inset 0 0 0 3px var(--navy); border-radius: 6px; padding: 6px 12px 5px; line-height: 1; }
+    .prompt { font-size: 28px; font-weight: 600; margin-top: 6px; line-height: 1.3; }
+    .body { flex: 1; min-height: 0; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 30px; }
+    .body.top { align-items: stretch; }
+    .center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+    .dlbl { font-family: var(--cond); font-size: 20px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mid-grey); }
+    svg { overflow: visible; display: block; }
+
+    /* keyboard */
+    .kbd { overflow: hidden; }
+    .kl { font-family: 'Barlow', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 600; fill: var(--navy); }
+    .bn { font-family: var(--cond); font-size: 34px; font-weight: 900; fill: #fff; }
+    .dock { position: relative; flex-shrink: 0; }
+    .kwrap { position: relative; border: 3px solid var(--navy); border-radius: 8px; overflow: hidden; background: #e3e6ee; }
+    .replay { position: absolute; right: 10px; top: 10px; display: flex; align-items: center; gap: 6px; font-family: var(--cond); font-size: 19px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        background: #fff; color: var(--navy); border: 3px solid var(--navy); border-radius: 6px; padding: 5px 12px 4px 9px; cursor: pointer; z-index: 3; }
+    .replay svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .replay:hover { background: var(--blank); }
+    .replay[hidden] { display: none; }
+    .scene .replay { top: auto; bottom: 10px; }
+
+    /* steps */
+    .steps { display: flex; flex-direction: column; gap: 8px; }
+    .steps.row { flex-direction: row; gap: 22px; }
+    .steps.row .step { white-space: nowrap; }
+    .step { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 600; color: #a3a8bc; transition: color .25s; }
+    .step .n { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #c3c6d0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        font-family: var(--cond); font-size: 19px; font-weight: 900; color: #a3a8bc; transition: background-color .25s, border-color .25s, color .25s; }
+    .step kbd { color: #a3a8bc; border-color: #c3c6d0; transition: color .25s, border-color .25s; }
+    .step.now { color: var(--navy); }
+    .step.now .n { border-color: var(--pink); color: var(--pink); }
+    .step.now kbd, .step.done kbd { color: var(--navy); border-color: var(--navy); }
+    .step.done { color: var(--navy); }
+    .step.done .n { background: var(--pink); border-color: var(--pink); color: #fff; }
+
+    /* panels and text boxes */
+    .row3 { justify-content: space-between; align-items: stretch; gap: 26px; }
+    .panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .ph { font-family: var(--cond); font-size: 20px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mid-grey); }
+    .tbox { flex: 1; font-family: inherit; font-size: 22px; font-weight: 500; line-height: 1.4; color: var(--navy); border: 3px solid var(--navy); border-radius: 8px; padding: 12px 14px;
+        resize: none; outline: none; -webkit-user-select: text; user-select: text; background: #fff; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+    .tbox:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(234,0,138,.15); }
+    .tbox::selection { background: #f9b9dc; color: var(--navy); }
+    .tbox::placeholder { color: #b5b9c6; }
+    .tbox.right, .pbox.right { border-color: var(--pink); border-style: solid; background: #fff5fa; }
+
+    /* mock browser with find */
+    .bro { position: relative; flex: 1; height: 100%; border: 3px solid var(--navy); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+    .bbar { background: var(--blank); border-bottom: 2px solid #d7dae2; display: flex; align-items: center; gap: 12px; padding: 8px 12px; flex-shrink: 0; }
+    .bnav { display: flex; gap: 10px; }
+    .bnav svg { width: 18px; height: 18px; fill: none; stroke: #8b90a8; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .burl { flex: 1; background: #fff; border: 2px solid #d7dae2; border-radius: 20px; padding: 3px 14px; font-size: 16px; font-weight: 500; color: #6b7090; }
+    .bpage { flex: 1; overflow-y: auto; position: relative; padding: 18px 34px 30px; -webkit-user-select: text; user-select: text; }
+    .doc h2 { font-size: 28px; font-weight: 800; margin: 0 0 4px; }
+    .doc .sub { font-size: 17px; color: #6b7090; margin-bottom: 8px; }
+    .doc h3 { font-size: 20px; font-weight: 800; margin: 18px 0 4px; color: var(--pink); }
+    .doc p { font-size: 18px; line-height: 1.5; margin: 0 0 8px; }
+    mark.hit { background: #fbd1e8; color: inherit; border-radius: 3px; padding: 0 1px; }
+    mark.hit.on { background: var(--pink); color: #fff; }
+    .fbar { position: absolute; right: 16px; top: 58px; background: #fff; border: 2px solid #c3c6d0; border-radius: 8px; box-shadow: 0 10px 24px rgba(27,31,69,.2);
+        display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 8px; animation: capIn .3s var(--ease); z-index: 4; }
+    .fbar[hidden] { display: none; }
+    .fbar input { width: 210px; font-family: inherit; font-size: 18px; font-weight: 600; color: var(--navy); border: 2px solid var(--pink); border-radius: 6px; padding: 4px 8px; outline: none; -webkit-user-select: text; user-select: text; }
+    .fbar .fc { font-size: 16px; font-weight: 600; color: #6b7090; min-width: 52px; text-align: center; }
+    .fbar button { width: 32px; height: 32px; border: none; background: none; cursor: pointer; border-radius: 6px; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .fbar button svg { width: 18px; height: 18px; fill: none; stroke: var(--navy); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .fbar button:hover { background: var(--blank); }
+    .fcol { display: flex; flex-direction: column; justify-content: center; gap: 16px; width: 316px; flex-shrink: 0; }
+    .ans { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
+    .ain { width: 150px; font-family: inherit; font-size: 24px; font-weight: 700; color: var(--navy); border: 3px solid var(--navy); border-radius: 8px; padding: 6px 10px; text-align: center; outline: none;
+        -webkit-user-select: text; user-select: text; transition: border-color .2s, background-color .2s, color .2s; }
+    .ain:focus { border-color: var(--pink); }
+    .ain.right { background: var(--pink); border-color: var(--pink); color: #fff; }
+    .ain.wrong { border-style: dashed; animation: shake .4s; }
+
+    /* scenes */
+    .scene { position: relative; border: 3px solid var(--navy); border-radius: 8px; overflow: hidden; flex-shrink: 0; background: #fff; }
+    .scene > svg { overflow: hidden; }
+    .wl { font-family: 'Barlow', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; fill: var(--navy); }
+    .wl.w { fill: #fff; }
+
+    /* snip */
+    .snipcard { flex: 1; border: 3px solid var(--navy); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--blank); }
+    .pbox { flex: 1; border: 3px dashed #c3c6d0; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 14px; cursor: pointer; outline: none; overflow: hidden;
+        transition: border-color .2s, background-color .2s, box-shadow .2s; text-align: center; font-size: 21px; font-weight: 600; color: #8b90a8; line-height: 1.5; }
+    .pbox:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(234,0,138,.15); color: var(--navy); }
+    .pbox img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; animation: popIn .45s var(--ease); }
+
+    /* file explorer */
+    .fxw { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .fx { border: 3px solid var(--navy); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; height: 300px; background: #fff; outline: none; cursor: default; transition: border-color .2s, box-shadow .2s; }
+    .fx:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(234,0,138,.15); outline: none; }
+    .fxh { background: var(--blank); padding: 7px 12px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; border-bottom: 2px solid #d7dae2; }
+    .fxh svg { width: 26px; height: 22px; flex-shrink: 0; }
+    .fxh svg.wc { margin-left: auto; width: 58px; height: 13px; }
+    .fxp { font-size: 14px; font-weight: 500; color: #6b7090; padding: 5px 12px; border-bottom: 1px solid #e6e8ef; }
+    .fxg { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 6px 8px; align-content: start; }
+    .file { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px 3px; border-radius: 6px; border: 2px solid transparent; font-size: 14px; font-weight: 600; }
+    .file.sel { background: var(--tint); border-color: #8f98c8; }
+    .file.new { animation: popIn .4s var(--ease) both; }
+    .file svg { width: 76px; height: 54px; border-radius: 4px; }
+    .fxempty { grid-column: 1 / -1; color: #a3a8bc; text-align: center; margin-top: 66px; font-size: 18px; font-weight: 600; }
+    .fxs { font-size: 14px; font-weight: 600; color: #6b7090; padding: 5px 12px; border-top: 1px solid #e6e8ef; min-height: 29px; }
+
+    /* quick fire */
+    .qf { flex: 1; height: 100%; border: 3px solid var(--navy); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
+    .qfh { display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: var(--navy); color: #fff; font-family: var(--cond); font-size: 22px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .qfh .rd { display: flex; gap: 8px; margin-left: auto; }
+    .qfh .rd span { width: 22px; height: 22px; border-radius: 4px; border: 3px solid #fff; transition: background-color .25s, border-color .25s; }
+    .qfh .rd span.y { background: var(--pink); border-color: var(--pink); }
+    .qfb { flex: 1; display: flex; align-items: center; gap: 24px; padding: 14px 22px; }
+    .qft { flex: 1; font-size: 30px; font-weight: 700; line-height: 1.3; }
+    .qft.in { animation: capIn .45s var(--ease); }
+    .qf.wrong { animation: shake .4s; }
+
+    /* multiple choice */
+    .opts { display: grid; gap: 10px; }
+    .col .opt { font-size: 23px; padding: 9px 18px; }
+    .opts.col .opt { font-size: inherit; min-height: 74px; }
+    .opts.g2 { grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; }
+    .opt { display: flex; align-items: center; gap: 16px; border: 3px solid var(--navy); border-radius: 8px; background: #fff; padding: 12px 20px;
+        font-family: inherit; font-size: 25px; font-weight: 600; color: var(--navy); text-align: left; line-height: 1.25; cursor: pointer;
+        transition: background-color .2s, border-color .2s, color .2s, opacity .2s; }
+    .opts.g2 .opt { min-height: 104px; font-size: 28px; font-weight: 700; padding: 16px 24px; }
+    .opt .l { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--cond); font-size: 24px; font-weight: 900;
+        display: flex; align-items: center; justify-content: center; transition: background-color .2s, color .2s; }
+    .opt:hover:not(:disabled) { background: #f6f7fb; }
+    .opt.sel { background: var(--tint); }
+    .opt.sel .l { background: var(--pink); }
+    .opt.right, .opt.right:hover { background: var(--pink); border-color: var(--pink); color: #fff; opacity: 1; }
+    .opt.right .l { background: #fff; color: var(--pink); }
+    .opt.wrong { border-style: dashed; opacity: .5; animation: shake .4s; cursor: default; }
+    .opt:disabled { cursor: default; }
+
+    /* picture choices */
+    .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; width: 100%; }
+    .pcard { position: relative; border: 3px solid var(--navy); border-radius: 8px; background: #fff; padding: 16px 8px 12px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: inherit; color: var(--navy); transition: background-color .2s, border-color .2s, opacity .2s; }
+    .pcard .l { position: absolute; left: 10px; top: 10px; width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--cond); font-size: 23px; font-weight: 900;
+        display: flex; align-items: center; justify-content: center; transition: background-color .2s; z-index: 2; }
+    .pcard .cap { font-size: 21px; font-weight: 700; line-height: 1.2; text-align: center; }
+    .pcard:hover:not(:disabled) { background: #f6f7fb; }
+    .pcard.sel { background: var(--tint); }
+    .pcard.sel .l { background: var(--pink); }
+    .pcard.right, .pcard.right:hover { border-color: var(--pink); background: #fff; box-shadow: 0 0 0 5px rgba(234,0,138,.18); opacity: 1; }
+    .pcard.right .l { background: var(--pink); }
+    .pcard.wrong { border-style: dashed; opacity: .45; animation: shake .4s; cursor: default; }
+    .pcard:disabled { cursor: default; }
+    .swbg { background: #2a2f5c; border-radius: 12px; padding: 22px; width: 100%; }
+    .swbg .pcard { border-color: #fff; padding-top: 56px; }
+
+    /* quote */
+    .quote { border-left: 8px solid var(--pink); padding: 4px 0 4px 20px; font-size: 25px; font-weight: 600; font-style: italic; line-height: 1.3; margin-bottom: 14px; }
+    .col { display: flex; flex-direction: column; }
+
+    /* drag tiles */
+    .tile { font-family: inherit; font-size: 24px; font-weight: 700; color: var(--navy); background: #fff; border: 3px solid var(--navy); border-radius: 8px; padding: 6px 16px; line-height: 1.25;
+        cursor: grab; touch-action: none; position: relative; z-index: 2; transition: transform .3s var(--ease), box-shadow .2s, border-color .2s; box-shadow: 0 4px 0 #c3c6d0; white-space: nowrap; text-align: center; }
+    .tile.sm { font-size: 21px; padding: 6px 12px; }
+    .tile.sel { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(234,0,138,.22); }
+    .tile.drag { transition: none; cursor: grabbing; z-index: 30; box-shadow: 0 14px 30px rgba(27,31,69,.25); border-color: var(--pink); }
+    .tile.right { background: var(--pink); color: #fff; border-color: var(--pink); box-shadow: none; cursor: default; }
+    .tile.right kbd { border-color: #fff; }
+    .tile.wrong { border-style: dashed; background: var(--tint); box-shadow: none; animation: shake .4s; }
+    .pool { background: var(--blank); border-radius: 8px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-content: center; justify-content: center; transition: background-color .2s; }
+    .pool.hover { background: #e3e7ee; }
+    .pool.col1 { flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 10px; }
+    .slot { height: 50px; border: 3px dashed #c3c6d0; border-radius: 8px; display: flex; align-items: center; justify-content: flex-start; padding: 0 3px; transition: border-color .2s, background-color .2s; }
+    .slot.hover, .slot.armed:hover { border-color: var(--pink); background: rgba(234,0,138,.06); }
+    .slot.armed { border-color: #e7a3c9; cursor: pointer; }
+    .slot.filled { border-color: transparent; background: none; }
+    .slot.wrong { animation: shake .4s; }
+    .slot .tile { box-shadow: none; padding: 4px 14px; }
+    .lrow { display: flex; align-items: center; gap: 12px; }
+    .lrow .num { width: 40px; height: 40px; border-radius: 50%; background: var(--pink); color: #fff; font-family: var(--cond); font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .lrow .slot { flex: 1; }
+    .lrow .num.nv { background: var(--navy); }
+
+
+    /* page layouts */
+    .tbox.src { overflow: auto; cursor: text; }
+    .tbox ::selection, .tbox::selection { background: #f9b9dc; color: var(--navy); }
+    .tbox { font-size: 24px; }
+    .arr { align-self: center; flex-shrink: 0; }
+    .frow { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 4px; }
+    .bigcol { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+    .bigwrap { display: flex; gap: 28px; }
+    .bigstep { width: 420px; border: 3px dashed #c3c6d0; border-radius: 12px; padding: 24px 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; transition: border-color .3s, background-color .3s; }
+    .bigstep .bn2 { width: 44px; height: 44px; border-radius: 50%; background: #c3c6d0; color: #fff; font-family: var(--cond); font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; transition: background-color .3s; }
+    .bigstep .bt { font-size: 28px; font-weight: 800; }
+    .bigstep .bk { font-size: 34px; }
+    .bigstep .bs { font-family: var(--cond); font-size: 20px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mid-grey); }
+    .bigstep.now { border: 3px solid var(--navy); }
+    .bigstep.now .bn2 { background: var(--navy); }
+    .bigstep.now .bs { color: var(--pink); }
+    .bigstep.done { border: 3px solid var(--pink); background: #fff5fa; }
+    .bigstep.done .bn2 { background: var(--pink); }
+    .bigstep.done .bs { color: var(--pink); }
+    .tip { font-size: 21px; font-weight: 500; color: #4b5078; }
+    .tile.sm { white-space: normal; max-width: 270px; }
+
+    /* end */
+    .scorecard { border: 3px solid var(--pink); border-radius: 8px; padding: 22px 60px 26px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .scorecard .big { font-family: var(--cond); font-size: 96px; font-weight: 900; color: var(--pink); line-height: 1; margin-top: 8px; }
+    .scorecard .dlbl { margin-top: 8px; }
+    .dots { display: flex; gap: 8px; justify-content: center; margin-top: 22px; }
+    .dots span { width: 34px; height: 34px; border-radius: 6px; border: 3px solid var(--navy); font-family: var(--cond); font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .dots span.y { background: var(--pink); border-color: var(--pink); color: #fff; }
+    .again { margin-top: 26px; font-family: var(--cond); font-size: 22px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        background: #fff; color: var(--navy); border: 3px solid var(--navy); border-radius: 8px; padding: 8px 22px; cursor: pointer; }
+
+    /* buckles */
+    .hright { display: flex; align-items: flex-end; gap: 28px; }
+    .bcount { display: flex; align-items: center; gap: 10px; }
+    .counter-icon { width: 34px; height: 34px; display: block; }
+    .bcount .num { font-family: var(--cond); font-size: 34px; font-weight: 900; line-height: 1; }
+    .bcount .lbl { font-family: var(--cond); font-size: 18px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mid-grey); }
+    .done-buckle { width: 90px; height: 90px; }
+    .scorecard .sub { margin-top: 22px; }
+    .award { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.8); opacity: 0; pointer-events: none; z-index: 30;
+        background: #fff; border: 3px solid var(--pink); border-radius: 12px; padding: 24px 40px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+        box-shadow: 0 20px 50px rgba(27,31,69,.25); transition: opacity .3s, transform .35s var(--ease); }
+    .award.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .award.hide { opacity: 0; transform: translate(-50%, -60%) scale(.95); }
+    .award-img { width: 140px; height: auto; }
+    .award-text { font-family: var(--cond); font-size: 40px; font-weight: 900; color: var(--pink); text-transform: uppercase; letter-spacing: .04em; }
+    .confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 29; }
+
+    /* ---------- fast finisher additions ---------- */
+    .skip { font-family: var(--cond); font-size: 22px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: #fff; color: var(--mid-grey);
+        border: 3px solid var(--light-grey); border-radius: 8px; padding: 10px 18px; cursor: pointer; flex-shrink: 0; }
+    .skip:hover { color: var(--navy); border-color: #c3c6d0; }
+    .skip[hidden] { display: none; }
+    .qfh .tm { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .qfh .tm + .rd { margin-left: 18px; }
+    .qfh .rn b, .qfh .tm b { color: var(--pink); font-weight: 900; }
+    .qfh .rd span { flex-shrink: 0; }
+    .qft .pk { color: var(--pink); }
+    .qft .pb { font-family: var(--cond); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; background: var(--pink); color: #fff; border-radius: 6px; padding: 3px 10px 2px; vertical-align: middle; }
+    .qft .sm { font-size: 22px; font-weight: 500; color: #4b5078; margin-top: 6px; }
+    .qft .again { margin-top: 16px; }
+    .go { display: block; margin-top: 18px; font-family: var(--cond); font-size: 26px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--navy); color: #fff;
+        border: none; border-radius: 8px; padding: 12px 34px; cursor: pointer; }
+    .rb { flex-direction: column; align-items: stretch; justify-content: center; gap: 14px; padding: 12px 20px; }
+    .rb.in { animation: capIn .45s var(--ease); }
+    .rb .qft { flex: none; }
+    .mcol { flex: 1; height: 100%; display: flex; }
+
+    /* chains */
+    .chain { display: flex; gap: 12px; flex-wrap: wrap; }
+    .cstep { min-width: 140px; height: 62px; padding: 0 14px; border: 3px dashed #c3c6d0; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        font-size: 26px; font-weight: 700; color: #a3a8bc; transition: background-color .25s, border-color .25s, color .25s; }
+    .cstep .n { font-family: var(--cond); font-size: 28px; font-weight: 900; }
+    .cstep.now { border-color: var(--pink); color: var(--pink); }
+    .cstep.done { border: 3px solid var(--pink); background: #fff5fa; color: var(--navy); animation: popIn .35s var(--ease); }
+
+    /* rounds */
+    .qask { font-size: 26px; font-weight: 700; line-height: 1.3; }
+    .story { display: flex; gap: 12px; }
+    .act { flex: 1; display: flex; align-items: center; gap: 12px; border: 3px solid var(--navy); border-radius: 8px; padding: 10px 14px; font-size: 21px; font-weight: 600; line-height: 1.25; background: #fff; }
+    .act .n { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; font-family: var(--cond); font-size: 20px; font-weight: 900;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .opts.g2.tight .opt { min-height: 64px; font-size: 23px; padding: 10px 18px; }
+    .opts.tf { grid-template-columns: 1fr 1fr; gap: 22px; }
+    .opts.tf .opt { min-height: 110px; justify-content: center; font-family: var(--cond); font-size: 42px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+    .tfs { font-size: 32px; font-weight: 700; line-height: 1.3; text-align: center; padding: 0 30px; }
+    .spotrow { display: flex; gap: 24px; align-items: center; }
+    .spotl { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+    .who { font-size: 24px; font-weight: 700; line-height: 1.3; }
+    .res { border-left: 8px solid var(--pink); background: #fff5fa; padding: 10px 14px; font-size: 21px; font-weight: 600; line-height: 1.3; }
+    .res b { color: var(--pink); }
+    .spots { flex: 1; gap: 8px; }
+    .opts.col.spots .opt { font-size: 21px; padding: 7px 14px; min-height: 0; }
+    .spots .opt .l { width: 34px; height: 34px; font-size: 20px; }
+    .swbg.slim { padding: 14px 18px; }
+    .swbg.slim .pcard { padding: 12px 8px 10px; }
+    .swbg.slim.lbl .pcard { padding-top: 44px; }
+    .stripcap { font-family: var(--cond); font-size: 17px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #c3c6d0; margin-bottom: 10px; }
+    .pcard .cap small { font-size: 16px; color: var(--pink); font-weight: 800; }
+    .pcard.static { cursor: default; }
+    .pcard.static:hover { background: #fff; }
+    .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .nums .opt { justify-content: center; font-family: var(--cond); font-size: 32px; font-weight: 900; min-height: 56px; padding: 4px; }
+
+    /* find hunt */
+    .hcol { width: 330px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+    .hq { display: flex; flex-direction: column; gap: 5px; font-size: 20px; font-weight: 700; }
+    .hq .ain { width: 100%; text-align: left; font-size: 21px; padding: 5px 12px; }
+
+    /* copy, don't type */
+    .mail { flex: 1; font-size: 22px; font-weight: 500; line-height: 1.5; border: 3px solid var(--navy); border-radius: 8px; padding: 12px 18px; -webkit-user-select: text; user-select: text;
+        cursor: text; overflow: auto; background: #fff; }
+    .mail ::selection { background: #f9b9dc; color: var(--navy); }
+    .mail .mh { font-size: 17px; color: #6b7090; border-bottom: 2px solid #e6e8ef; padding-bottom: 6px; margin-bottom: 8px; -webkit-user-select: none; user-select: none; }
+    .mail .mh b { color: var(--navy); }
+    .mail p { margin: 0 0 8px; }
+    .formbox { flex: 1; border: 3px solid var(--navy); border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 12px; background: var(--blank); }
+    .field { display: flex; align-items: center; gap: 14px; font-size: 20px; font-weight: 700; }
+    .field > span { width: 116px; flex-shrink: 0; }
+    .field .ain { flex: 1; width: auto; min-width: 0; text-align: left; font-size: 21px; padding: 5px 12px; background: #fff; }
+    .field .ain.right { background: var(--pink); }
+    .ain::placeholder { color: #b5b9c6; font-weight: 600; }
+
+    /* big backup */
+    .fxw4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; }
+    .fxw4 .fx { height: 340px; }
+    .fxw4 .fxg { grid-template-columns: repeat(2, 1fr); }
+    .fxw4 .fx.usb .fxg { grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 6px; }
+    .fx.usb .file { font-size: 10.5px; padding: 3px 1px 2px; }
+    .fx.usb .file svg { width: 48px; height: 34px; }
+    .file span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* snip it tight */
+    .snipboard { flex: 1; border: 3px solid var(--navy); border-radius: 8px; background: var(--blank); display: flex; align-items: center; justify-content: center; gap: 34px; }
+    .pbox.wrong { border-style: dashed; border-color: var(--navy); animation: shake .4s; }
+
+    /* fill the gaps */
+    .cz { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+    .czl { font-size: 22px; font-weight: 600; line-height: 1.9; }
+    .czl kbd { font-size: .85em; }
+    .slot.islot { display: inline-flex; vertical-align: middle; height: 40px; min-width: 96px; margin: 0 4px; padding: 0 3px; justify-content: center; }
+    .slot.islot .tile { font-size: 20px; padding: 1px 12px; box-shadow: none; }
+    .pool.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 250px; align-self: stretch; align-content: center; }
+    .pool.grid2 .tile { font-size: 21px; padding: 6px 8px; }
+
+    /* end */
+    .stats { display: flex; gap: 14px; justify-content: center; margin-top: 16px; }
+    .stats span { font-family: var(--cond); font-size: 19px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); background: var(--blank); border-radius: 6px; padding: 6px 12px 5px; }
+    .stats b { color: var(--pink); }
+
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+    <div class="top">
+        <h1 class="sheet-title">Shortcut <span>challenges</span></h1>
+        <div class="hright">
+            <div class="counter" id="counter"></div>
+            <div class="bcount" title="Buckles earned">
+                <img src="buckle.svg" alt="" class="counter-icon" onerror="this.style.visibility='hidden'">
+                <div class="num" id="buckleCount">0</div>
+                <div class="lbl">Buckles</div>
+            </div>
+        </div>
+    </div>
+    <div class="content" id="content"></div>
+    <div class="caption"><div class="txt" id="cap"></div><button class="skip" id="skip" hidden>Skip</button><button class="next" id="next" hidden>Check</button></div>
+    <div class="progress" id="progress"></div>
+</div>
+
+<div class="award" id="award" role="status" aria-live="polite">
+    <img src="penguin-with-buckle.svg" alt="" class="award-img" onerror="this.style.display='none'">
+    <div class="award-text" id="awardText">+1 Buckle!</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const content = $('#content'), cap = $('#cap'), btn = $('#next'), counter = $('#counter'), progress = $('#progress');
+const NS = 'http://www.w3.org/2000/svg', PK = '#ea008a', NV = '#1b1f45', GR = '#c9ccd6', LT = '#f0f3f6', U = 100;
+let scaleK = 1;
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function sel(tag, attrs = {}, html) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html !== undefined) e.innerHTML = html; return e; }
+function say(html) { cap.innerHTML = `<span class="in">${html}</span>`; }
+
+/* ---------- animation helpers ---------- */
+let runId = 0;
+const easeOut = t => 1 - (1 - t) * (1 - t), easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function play(dur, step, guard) {
+    const id = runId, ok = guard || (() => id === runId);
+    return new Promise(res => {
+        const st = performance.now();
+        const f = n => { if (!ok()) return; const t = Math.min(1, (n - st) / dur); step(t); if (t < 1) requestAnimationFrame(f); else res(); };
+        requestAnimationFrame(f);
+    });
+}
+function wait(ms) { const id = runId; return new Promise(r => setTimeout(() => { if (id === runId) r(); }, ms)); }
+
+/* ---------- per-question listeners (removed on every new question) ---------- */
+let offs = [];
+function listen(t, ev, fn, opt) { t.addEventListener(ev, fn, opt); offs.push(() => t.removeEventListener(ev, fn, opt)); }
+function cleanup() { offs.forEach(f => f()); offs = []; liveKbs = []; }
+const KB = (() => {
+    const m = {};
+    const add = (row, y, h) => { let x = 0; row.forEach(([c, l, w = 1]) => { m[c] = { c, l, x, y, w, h }; x += w; }); };
+    add([['Escape', 'Esc', 1.5], ...[...Array(12)].map((_, i) => ['F' + (i + 1), 'F' + (i + 1)]), ['Delete', 'Del', 1.5]], 0, .62);
+    add([['Backquote', '`'], ...'1234567890'.split('').map(d => ['Digit' + d, d]), ['Minus', '-'], ['Equal', '='], ['Backspace', 'Backspace', 2]], .62, 1);
+    add([['Tab', 'Tab', 1.5], ...'QWERTYUIOP'.split('').map(c => ['Key' + c, c]), ['BracketLeft', '['], ['BracketRight', ']'], ['Backslash', '\\', 1.5]], 1.62, 1);
+    add([['CapsLock', 'Caps Lock', 1.75], ...'ASDFGHJKL'.split('').map(c => ['Key' + c, c]), ['Semicolon', ';'], ['Quote', '\''], ['Enter', 'Enter', 2.25]], 2.62, 1);
+    add([['ShiftLeft', 'Shift', 2.25], ...'ZXCVBNM'.split('').map(c => ['Key' + c, c]), ['Comma', ','], ['Period', '.'], ['Slash', '/'], ['ShiftRight', 'Shift', 2.75]], 3.62, 1);
+    add([['ControlLeft', 'Ctrl', 1.25], ['Fn', 'Fn'], ['MetaLeft', '', 1.25], ['AltLeft', 'Alt', 1.25], ['Space', '', 4.75], ['AltRight', 'Alt', 1.25], ['ControlRight', 'Ctrl', 1.25]], 4.62, 1);
+    m.ArrowLeft = { c: 'ArrowLeft', l: '\u2190', x: 12, y: 5.12, w: 1, h: .5 };
+    m.ArrowUp = { c: 'ArrowUp', l: '\u2191', x: 13, y: 4.62, w: 1, h: .5 };
+    m.ArrowDown = { c: 'ArrowDown', l: '\u2193', x: 13, y: 5.12, w: 1, h: .5 };
+    m.ArrowRight = { c: 'ArrowRight', l: '\u2192', x: 14, y: 5.12, w: 1, h: .5 };
+    return m;
+})();
+const kc = c => { const k = KB[c]; return [k.x + k.w / 2, k.y + k.h / 2]; };
+
+/* ---------- laptop keyboard ---------- */
+const CROPS = { left: [-.6, -.6, 9.05, 6.75], deck: [-.6, -.6, 16.2, 6.75] };
+const WINLOGO = (cx, cy, c) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => `<rect x="${cx + (sx < 0 ? -15 : 2)}" y="${cy + (sy < 0 ? -15 : 2)}" width="13" height="13" fill="${c}"/>`).join('');
+let liveKbs = [];
+function keyboard(o = {}) {
+    const [vx, vy, vw, vh] = CROPS[o.crop || 'left'], blank = new Set(o.blank || []);
+    const svg = sel('svg', { viewBox: `${vx * U} ${vy * U} ${vw * U} ${vh * U}`, width: o.width, height: Math.round(o.width * vh / vw), class: 'kbd', role: 'img', 'aria-label': 'Laptop keyboard' });
+    svg.innerHTML = `<rect x="${-.6 * U}" y="${-.7 * U}" width="${16.2 * U}" height="${12 * U}" rx="40" fill="#e3e6ee"/>
+        <rect x="${-.24 * U}" y="${-.24 * U}" width="${15.48 * U}" height="${6.1 * U}" rx="22" fill="${NV}"/>
+        <rect x="${5 * U}" y="${6.55 * U}" width="${5 * U}" height="${3.4 * U}" rx="22" fill="#d9dce6"/>
+        <g class="keys"></g><g class="badges"></g>`;
+    const kg = svg.querySelector('.keys'), keys = {};
+    const labelSVG = (k, cx, cy, txt) => {
+        if (k.c === 'MetaLeft') return WINLOGO(cx, cy, NV);
+        const fs = k.h < .7 ? 20 : txt.length === 1 ? 34 : txt.length > 5 ? 21 : 25;
+        return `<text x="${cx}" y="${cy + fs * .36}" text-anchor="middle" class="kl" style="font-size:${fs}px">${txt.replace('&', '&amp;').replace('<', '&lt;')}</text>`;
+    };
+    Object.values(KB).forEach(k => {
+        const x = k.x * U + 7, y = k.y * U + 6, w = k.w * U - 14, h = k.h * U - 19, cx = x + w / 2, cy = y + h / 2;
+        const g = sel('g', { 'data-c': k.c });
+        const lab = o.noLabels || blank.has(k.c) ? '' : labelSVG(k, cx, cy, k.l);
+        g.innerHTML = `<rect x="${x}" y="${y + 7}" width="${w}" height="${h}" rx="11" fill="#a3a8bc"/><g class="kt"><rect class="kf" x="${x}" y="${y}" width="${w}" height="${h}" rx="11" fill="#fff" stroke-width="7"/><g class="lb">${lab}</g></g>`;
+        kg.appendChild(g);
+        keys[k.c] = { k, g, kt: g.querySelector('.kt'), kf: g.querySelector('.kf'), lb: g.querySelector('.lb'), cx, cy };
+    });
+    const live = new Set(), demo = new Set(), marks = new Set();
+    function paint(c) {
+        const k = keys[c]; if (!k) return;
+        const on = live.has(c) || demo.has(c), mk = marks.has(c);
+        k.kt.setAttribute('transform', on ? 'translate(0 6)' : '');
+        k.kf.setAttribute('fill', on ? PK : mk ? '#fde6f3' : '#fff');
+        k.kf.setAttribute('stroke', mk && !on ? PK : 'none');
+        k.lb.querySelectorAll('text,rect').forEach(n => n.setAttribute('fill', on ? '#fff' : mk ? PK : NV));
+    }
+    const api = {
+        svg, keys,
+        live(c, on) { if (c === 'MetaRight') c = 'MetaLeft'; if (!keys[c]) return; on ? live.add(c) : live.delete(c); paint(c); },
+        clearLive() { [...live].forEach(c => { live.delete(c); paint(c); }); },
+        demoKey(c, on) { on ? demo.add(c) : demo.delete(c); paint(c); },
+        demoClear() { [...demo].forEach(c => { demo.delete(c); paint(c); }); },
+        mark(codes) { [...marks].forEach(c => { marks.delete(c); paint(c); }); (codes || []).forEach(c => { marks.add(c); paint(c); }); },
+        label(c, txt) { const k = keys[c]; k.lb.innerHTML = labelSVG(k.k, k.cx, k.cy, txt); paint(c); },
+    };
+    if (o.live !== false) liveKbs.push(api);
+    return api;
+}
+/* every keyboard on screen lights up the keys the student is pressing */
+document.addEventListener('keydown', e => liveKbs.forEach(k => k.live(e.code, true)), true);
+document.addEventListener('keyup', e => {
+    liveKbs.forEach(k => { k.live(e.code, false); if (!e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) k.clearLive(); });
+}, true);
+window.addEventListener('blur', () => liveKbs.forEach(k => k.clearLive()));
+/* ---------- shortcuts ---------- */
+const WINI = `<svg viewBox="0 0 16 16" width=".78em" height=".78em"><rect width="7.2" height="7.2" fill="currentColor"/><rect x="8.8" width="7.2" height="7.2" fill="currentColor"/><rect y="8.8" width="7.2" height="7.2" fill="currentColor"/><rect x="8.8" y="8.8" width="7.2" height="7.2" fill="currentColor"/></svg>`;
+const K = (...ks) => `<span class="kc">${ks.map(k => k === 'Win' ? `<kbd>${WINI}Win</kbd>` : `<kbd>${k}</kbd>`).join('<i>+</i>')}</span>`;
+const SHORT = {
+    all: { k: K('Ctrl', 'A'), codes: ['ControlLeft', 'KeyA'] },
+    copy: { k: K('Ctrl', 'C'), codes: ['ControlLeft', 'KeyC'] },
+    paste: { k: K('Ctrl', 'V'), codes: ['ControlLeft', 'KeyV'] },
+    find: { k: K('Ctrl', 'F'), codes: ['ControlLeft', 'KeyF'] },
+    alttab: { k: K('Alt', 'Tab'), codes: ['AltLeft', 'Tab'] },
+    snip: { k: K('Win', 'Shift', 'S'), codes: ['MetaLeft', 'ShiftLeft', 'KeyS'] }
+};
+function dock(o = {}) {
+    const d = el('div', 'dock'), kw = el('div', 'kwrap');
+    const kb = keyboard({ crop: 'left', width: o.width || 310, noLabels: o.noLabels, live: o.live });
+    kw.appendChild(kb.svg); d.appendChild(kw);
+    return { el: d, kb };
+}
+function steps(list) {
+    const items = list.map((t, i) => el('div', 'step', `<span class="n">${i + 1}</span><span>${t}</span>`));
+    return { items, set(n) { items.forEach((e, j) => { e.classList.toggle('done', j < n); e.classList.toggle('now', j === n); e.querySelector('.n').textContent = j < n ? '\u2713' : j + 1; }); } };
+}
+function findHits(doc, orig, term) {
+    doc.innerHTML = orig; const hits = [], t = term.trim();
+    if (t.length < 2) return hits;
+    const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), tw = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT), nodes = [];
+    while (tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(nd => {
+        const s = nd.nodeValue; re.lastIndex = 0; if (!re.test(s)) return; re.lastIndex = 0;
+        const frag = document.createDocumentFragment(); let last = 0, m;
+        while ((m = re.exec(s))) { frag.append(s.slice(last, m.index)); const mk = document.createElement('mark'); mk.className = 'hit'; mk.textContent = m[0]; frag.append(mk); hits.push(mk); last = m.index + m[0].length; }
+        frag.append(s.slice(last)); nd.replaceWith(frag);
+    });
+    return hits;
+}
+/* ---------- window artwork (drawn at 300 x 200) ---------- */
+function winArt(type) {
+    const ctl = `<g stroke="#8b90a8" stroke-width="2.5" stroke-linecap="round"><line x1="236" y1="13" x2="246" y2="13"/><rect x="258" y="8" width="9" height="9" fill="none"/><line x1="279" y1="8" x2="288" y2="17"/><line x1="288" y1="8" x2="279" y2="17"/></g>`;
+    let s = `<rect width="300" height="200" rx="8" fill="#fff"/><rect width="300" height="26" rx="8" fill="${LT}"/><rect y="18" width="300" height="8" fill="${LT}"/>${ctl}`;
+    if (type === 'browser') {
+        s += `<rect x="10" y="5" width="96" height="21" rx="5" fill="#fff"/><rect x="18" y="12" width="60" height="6" rx="3" fill="#c3c6d0"/>
+            <rect x="10" y="33" width="280" height="15" rx="7.5" fill="${LT}"/><rect x="22" y="38" width="90" height="5" rx="2.5" fill="#c3c6d0"/>
+            <rect x="14" y="60" width="130" height="14" rx="3" fill="${PK}"/><g fill="#d3d6e0"><rect x="14" y="84" width="150" height="7" rx="3"/><rect x="14" y="98" width="140" height="7" rx="3"/><rect x="14" y="112" width="152" height="7" rx="3"/><rect x="14" y="126" width="110" height="7" rx="3"/></g>
+            <rect x="14" y="146" width="150" height="40" rx="5" fill="none" stroke="${NV}" stroke-width="2.5"/><rect x="182" y="60" width="104" height="126" rx="6" fill="${NV}"/><circle cx="234" cy="108" r="22" fill="${PK}"/>`;
+    } else if (type === 'doc') {
+        s += `<rect y="26" width="300" height="24" fill="#e2e5ef"/><g fill="#a3a8bc"><rect x="12" y="34" width="26" height="8" rx="2"/><rect x="46" y="34" width="26" height="8" rx="2"/><rect x="80" y="34" width="26" height="8" rx="2"/></g>
+            <rect y="50" width="300" height="150" fill="#eef0f5"/><rect x="62" y="60" width="176" height="140" fill="#fff"/>
+            <rect x="80" y="76" width="96" height="10" rx="2" fill="${NV}"/><g fill="#c3c6d0"><rect x="80" y="96" width="140" height="6" rx="3"/><rect x="80" y="108" width="132" height="6" rx="3"/><rect x="80" y="120" width="140" height="6" rx="3"/><rect x="80" y="132" width="100" height="6" rx="3"/><rect x="80" y="150" width="140" height="6" rx="3"/><rect x="80" y="162" width="120" height="6" rx="3"/></g>`;
+    } else if (type === 'files') {
+        const fold = (x, y, c) => `<path transform="translate(${x} ${y})" d="M0 5 a4 4 0 0 1 4-4 h12 l5 5 h19 a4 4 0 0 1 4 4 v22 a4 4 0 0 1-4 4 h-36 a4 4 0 0 1-4-4z" fill="${c}"/>`;
+        s += `<rect y="26" width="74" height="174" fill="${LT}"/><g fill="#c3c6d0"><rect x="12" y="40" width="48" height="7" rx="3"/><rect x="12" y="56" width="40" height="7" rx="3"/><rect x="12" y="72" width="50" height="7" rx="3"/><rect x="12" y="88" width="36" height="7" rx="3"/></g>
+            ${fold(96, 46, NV)}${fold(162, 46, PK)}${fold(228, 46, NV)}${fold(96, 112, NV)}${fold(162, 112, NV)}
+            <g fill="#c3c6d0"><rect x="96" y="88" width="44" height="6" rx="3"/><rect x="162" y="88" width="44" height="6" rx="3"/><rect x="228" y="88" width="44" height="6" rx="3"/><rect x="96" y="154" width="44" height="6" rx="3"/><rect x="162" y="154" width="44" height="6" rx="3"/></g>`;
+    } else if (type === 'calc') {
+        s += `<rect x="70" y="36" width="160" height="34" rx="4" fill="${LT}"/><rect x="170" y="46" width="48" height="14" rx="3" fill="${NV}"/>`;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) s += `<rect x="${70 + c * 41}" y="${78 + r * 38}" width="37" height="33" rx="4" fill="${c === 3 ? (r === 2 ? PK : '#c3c6d0') : '#e2e5ef'}"/>`;
+    }
+    return s + `<rect width="300" height="200" rx="8" fill="none" stroke="${NV}" stroke-width="4"/>`;
+}
+const WINNAME = { browser: 'Stile', doc: 'Word', files: 'File Explorer', calc: 'Calculator' };
+const thumb = (type, w) => `<svg viewBox="-4 -4 308 208" width="${w}" height="${Math.round(w * 208 / 308)}">${winArt(type)}</svg>`;
+/* camp photo thumbnails */
+function photo(i) {
+    const P = [
+        `<rect width="76" height="54" fill="#cfe0f5"/><circle cx="58" cy="15" r="7" fill="${PK}"/><path d="M0 54 L22 22 L38 40 L50 28 L76 54Z" fill="${NV}"/>`,
+        `<rect width="76" height="54" fill="#dfe8f5"/><rect y="32" width="76" height="22" fill="#7f8ab8"/><path d="M14 36 Q38 46 62 36 L58 32 L18 32Z" fill="${PK}"/><line x1="38" y1="18" x2="38" y2="34" stroke="${NV}" stroke-width="2.5"/>`,
+        `<rect width="76" height="54" fill="${NV}"/><path d="M28 48 L38 20 L48 48Z" fill="${PK}"/><path d="M33 48 L38 32 L43 48Z" fill="#ffd5ec"/><rect x="22" y="46" width="32" height="5" rx="2" fill="#8b6a4e"/>`,
+        `<rect width="76" height="54" fill="#e6efe2"/><path d="M18 30 L38 14 L58 30Z" fill="${PK}"/><rect x="22" y="30" width="32" height="20" fill="${NV}"/><rect x="34" y="38" width="8" height="12" fill="#fff"/>`,
+        `<rect width="76" height="54" fill="#f2e6ee"/><g fill="${NV}">${[12, 26, 40, 54, 66].map((x, j) => `<circle cx="${x}" cy="${24 + (j % 2) * 4}" r="5"/><rect x="${x - 5}" y="${30 + (j % 2) * 4}" width="10" height="16" rx="4"/>`).join('')}</g>`,
+        `<rect width="76" height="54" fill="#dbe9d6"/><path d="M0 54 Q30 30 76 40 L76 54Z" fill="#8fae86"/><path d="M30 54 Q40 40 60 34" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="5 4"/><path d="M8 40 L14 22 L20 40Z" fill="${NV}"/>`
+    ];
+    return `<svg viewBox="0 0 76 54">${P[i % P.length]}</svg>`;
+}
+const folderIco = `<svg viewBox="0 0 26 22"><path d="M1 4 a2.5 2.5 0 0 1 2.5-2.5 h6 l3 3 h10 a2.5 2.5 0 0 1 2.5 2.5 v11 a2.5 2.5 0 0 1-2.5 2.5 h-19 a2.5 2.5 0 0 1-2.5-2.5z" fill="${PK}"/></svg>`;
+const usbIco = `<svg viewBox="0 0 26 22"><rect x="2" y="6" width="17" height="11" rx="2.5" fill="${NV}"/><rect x="19" y="8" width="5" height="7" rx="1" fill="none" stroke="${NV}" stroke-width="2"/></svg>`;
+
+/* ---------- practice helpers ---------- */
+const FONT = 'Barlow, Helvetica, Arial, sans-serif';
+const DOES = { all: 'selects everything', copy: 'copies what is selected', paste: 'pastes what you copied', find: 'finds words on the page', alttab: 'switches windows', snip: 'takes a screenshot',
+    KeyX: 'cuts', KeyZ: 'undoes', KeyY: 'redoes', KeyS: 'saves', KeyP: 'prints', KeyB: 'makes text bold', KeyI: 'makes text italic', KeyU: 'underlines text' };
+const BYCODE = { KeyA: 'all', KeyC: 'copy', KeyV: 'paste', KeyF: 'find' };
+const doesOf = code => DOES[BYCODE[code] || code] || 'isn’t one of our shortcuts';
+const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function shake(n) { n.classList.remove('wrong'); void n.offsetWidth; n.classList.add('wrong'); }
+
+/* a card that steps through several short rounds */
+function rounds(body, label, list, build, opt = {}) {
+    const N = list.length;
+    const card = el('div', 'qf', `<div class="qfh"><span class="rn"></span><span class="rd">${list.map(() => '<span></span>').join('')}</span></div><div class="qfb rb"></div>`);
+    body.appendChild(card);
+    const rn = card.querySelector('.rn'), dots = card.querySelectorAll('.rd span'), area = card.querySelector('.rb');
+    const api = { missed: false, r: 0 };
+    const ctl = {
+        right(msg, delay = 1800) {
+            dots[api.r].classList.add('y'); say(`<b>Yes!</b> ${msg}`);
+            wait(delay).then(() => { api.r++; if (api.r < N) { show(); if (opt.instr) say(opt.instr); } else { refresh(); autoCheck(); } });
+        },
+        wrong(hint) { api.missed = true; shake(card); say(`<b class="no">Not quite.</b> ${hint}`); }
+    };
+    const show = () => {
+        rn.textContent = `${label} ${api.r + 1} of ${N}`;
+        area.innerHTML = ''; area.classList.remove('in'); void area.offsetWidth; area.classList.add('in');
+        build(list[api.r], area, ctl);
+    };
+    show();
+    api.ready = () => api.r >= N;
+    return api;
+}
+function choose(els, answer, hints, ctl, msg, delay) {
+    let done = false;
+    els.forEach((b, i) => b.onclick = () => {
+        if (done || mode !== 'check' || b.classList.contains('wrong')) return;
+        if (i === answer) { done = true; b.classList.add('right'); els.forEach(x => x.disabled = true); ctl.right(msg, delay); }
+        else { b.classList.add('wrong'); b.disabled = true; ctl.wrong(hints[i]); }
+    });
+}
+
+/* file icons for the backup task */
+function fileIcon(nm, i) {
+    const ext = nm.split('.').pop();
+    if (ext === 'jpg' || ext === 'png') return photo(i);
+    const c = ext === 'pptx' || ext === 'xlsx' ? PK : NV;
+    return `<svg viewBox="0 0 76 54"><rect width="76" height="54" fill="${LT}"/><path d="M24 5 h20 l9 9 v35 h-29z" fill="#fff" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 5 v9 h9" fill="none" stroke="${NV}" stroke-width="2.5"/>
+        <rect x="16" y="28" width="32" height="12" rx="2" fill="${c}"/><text x="32" y="37" text-anchor="middle" style="font:800 8.5px ${FONT}" fill="#fff">${ext.toUpperCase()}</text></svg>`;
+}
+
+/* Word, a website with a graph, and Stile */
+function threeWin() {
+    const tg = (x, y, t, f = NV) => `<g><rect x="${x}" y="${y}" width="${t.length * 8 + 18}" height="22" rx="11" fill="${f}"/><text x="${x + 9}" y="${y + 16}" style="font:700 13px ${FONT}" fill="#fff">${t}</text></g>`;
+    const web = `<rect width="300" height="200" rx="8" fill="#fff"/><rect width="300" height="26" rx="8" fill="${LT}"/><rect y="18" width="300" height="8" fill="${LT}"/>
+        <text x="16" y="50" style="font:800 15px ${FONT}" fill="${NV}">Rainfall by month</text>
+        <line x1="36" y1="64" x2="36" y2="180" stroke="${NV}" stroke-width="2.5"/><line x1="36" y1="180" x2="280" y2="180" stroke="${NV}" stroke-width="2.5"/>
+        ${[[50, 60], [92, 96], [134, 76], [176, 108], [218, 50], [256, 84]].map(([x, h], i) => `<rect x="${x}" y="${180 - h}" width="24" height="${h}" fill="${i % 2 ? PK : NV}"/>`).join('')}
+        <rect width="300" height="200" rx="8" fill="none" stroke="${NV}" stroke-width="4"/>`;
+    return `<svg viewBox="0 0 360 300" width="360" height="300"><rect width="360" height="300" fill="#3a4073"/><circle cx="320" cy="30" r="90" fill="#454b80"/>
+        <g transform="translate(14 14) scale(.8)">${winArt('browser')}${tg(178, 2, 'Stile')}</g>
+        <g transform="translate(112 70) scale(.8)">${web}${tg(184, 2, 'Website')}</g>
+        <g transform="translate(36 136) scale(.8)">${winArt('doc')}${tg(140, 2, 'Word (open now)', PK)}</g></svg>`;
+}
+
+const BOOKMARK = `<svg viewBox="0 0 100 290" width="100" height="290" aria-label="Library bookmark"><rect x="2" y="2" width="96" height="286" rx="10" fill="${NV}"/><circle cx="50" cy="26" r="9" fill="#fff"/>
+    <rect x="18" y="52" width="64" height="4" rx="2" fill="${PK}"/><text transform="translate(62 232) rotate(-90)" style="font:900 34px var(--cond)" fill="#fff" textLength="164" lengthAdjust="spacingAndGlyphs">KEEP READING</text>
+    <text x="50" y="272" text-anchor="middle" style="font:800 13px ${FONT}" fill="${PK}">LIBRARY</text></svg>`;
+const BANNER = `<svg viewBox="0 0 340 96" width="340" height="96" aria-label="House banner"><rect x="2" y="2" width="336" height="92" rx="10" fill="${PK}"/>
+    <text x="170" y="54" text-anchor="middle" style="font:900 40px var(--cond)" fill="#fff" textLength="280" lengthAdjust="spacingAndGlyphs">GO CEDAR HOUSE!</text>
+    <rect x="30" y="68" width="280" height="6" rx="3" fill="#fff" opacity=".5"/></svg>`;
+
+const L = 'ABCD';
+const norm = s => s.replace(/\s+/g, ' ').trim();
+const upIco = `<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>`, downIco = `<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>`, xIco = `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+const navIco = `<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v5h-5"/></svg>`;
+
+/* =========================================================
+   QUESTIONS
+   ========================================================= */
+const CARNIVAL = `<h2>Interhouse Athletics Carnival</h2><div class="sub">Thursday 5 March, State Athletics Centre</div>
+<h3>Overview</h3><p>All students from Years 7 to 12 attend the carnival and compete for their house: Ash, Birch, Cedar or Wattle. Wear your house colour shirt and cheer loudly for your team. Every event earns points for your house.</p>
+<h3>Getting there</h3><p>Buses leave school at 7:50 am and arrive at the centre at 8:30 am. Buses return to school by 3:10 pm. Please be at the bus bay by 7:40 am.</p>
+<h3>Morning program</h3><p>The opening ceremony begins at 8:45 am. The 100 m heats start at 9:00 am. Long jump runs from 9:30 am to 11:00 am. The 1500 m starts at 10:40 am, followed by high jump at 11:15 am.</p>
+<h3>Lunch</h3><p>Lunch is from 12:15 pm to 12:55 pm. The P&amp;F sausage sizzle sells sausages for $4 and drinks for $2.50. A meal deal with one sausage and a drink is $5. Ice blocks are $1.50. Please bring cash, as cards cannot be used.</p>
+<h3>Afternoon program</h3><p>The 200 m finals are at 1:00 pm. Runners in the 800 m should warm up on the back field at 1:20 pm. The 800 m starts at 1:45 pm. Relays begin at 2:15 pm and the presentation is at 2:40 pm.</p>
+<h3>What to bring</h3><p>Bring a hat, sunscreen, a full water bottle, lunch or cash, your house shirt and closed shoes. Spikes are optional for track events. Leave valuables at home.</p>
+<h3>Points</h3><p>First place earns 8 points, second 6, third 4 and every other finisher 1. The house with the most points takes home the Carnival Cup.</p>
+<h3>Lost property</h3><p>Anything left behind will be taken back to the sports office after the carnival. Collect it before 4:00 pm on Friday, or it goes to the clothing pool.</p>
+<h3>Wet weather</h3><p>If heavy rain is forecast, the carnival moves to the rain date, Friday 13 March. Check the school app by 6:30 am on the day.</p>
+<h3>Contact</h3><p>For questions, email Ms Okafor, the sports coordinator, or call the school office between 8:00 am and 4:00 pm.</p>`;
+
+const QS = [
+    { kind: 'form', title: 'Copy, don’t type', sc: 'SC2', prompt: 'Fill in the sign-up form using copy and paste only. Typing is switched off!',
+      from: 'Email from Coach Lin', to: 'Sports portal sign-up',
+      mail: `<div class="mh"><b>Coach Lin</b> &nbsp;|&nbsp; Subject: Trials next week</div><p>Hi Year 7s! Junior netball trials are coming up. They will be held on Tuesday 17 March at the Aquatic Centre courts, right next to the pool.</p><p>Please meet me at 3:20 pm sharp and bring your water bottle. Before then, sign up on the sports portal with the code NET-7A-26.</p><p>See you there,<br>Coach Lin</p>`,
+      fields: [
+          { label: 'Event', want: 'Junior netball trials', hint: 'Check the Event box. Highlight the name of the event, three words.' },
+          { label: 'Date', want: 'Tuesday 17 March', hint: 'Check the Date box. Include the day and the date.' },
+          { label: 'Time', want: '3:20 pm', hint: 'Check the Time box. Highlight only the time, including pm.' },
+          { label: 'Place', want: 'Aquatic Centre courts', hint: 'Check the Place box. Highlight just the name of the place, not the bit about the pool.' },
+          { label: 'Code', want: 'NET-7A-26', hint: 'Check the Code box. Highlight the whole code, from N to 6.' }],
+      msg: 'Every box matches the email exactly. Copying means no typos.' },
+
+    { kind: 'relay', title: 'Clipboard detective', sc: 'SC3', prompt: 'Follow what each student does. Work out what ends up being pasted.',
+      rounds: [
+          { acts: ['Ruby copies the word <b>lava</b>.', 'She pastes it into box 1.', `She clicks box 2 and presses ${K('Ctrl', 'V')}.`], ask: 'What appears in box 2?',
+            opts: [{ t: 'lava', hint: '' }, { t: 'Nothing. Pasting used it up.', hint: 'Pasting doesn’t use up the clipboard. You can paste again and again.' },
+                { t: 'lavalava', hint: 'Box 2 was empty, and the clipboard holds just one copy of lava.' }, { t: 'An error message', hint: 'Pasting the same thing twice is completely fine.' }],
+            answer: 0, why: 'The clipboard keeps its copy, so you can paste it as many times as you like.' },
+          { acts: ['Hamish copies a website link.', `He snips a graph with ${K('Win', 'Shift', 'S')}.`, `He presses ${K('Ctrl', 'V')} in his report.`], ask: 'What gets pasted?',
+            opts: [{ t: 'The link', hint: 'The snip went onto the clipboard after the link, so it replaced it.' }, { t: 'The graph picture', hint: '' },
+                { t: 'The link and the graph', hint: 'The clipboard holds one thing at a time.' }, { t: 'Nothing', hint: 'The snip is waiting on the clipboard, ready to paste.' }],
+            answer: 1, why: 'A snip replaces whatever was on the clipboard before.' },
+          { acts: ['Tia copies her name.', `She clicks a box full of words and presses ${K('Ctrl', 'A')}.`, `She presses ${K('Ctrl', 'V')}.`], ask: 'What is in the box now?',
+            opts: [{ t: 'The old words, with her name on the end', hint: `${K('Ctrl', 'A')} selected the old words first, so the paste replaced them.` }, { t: 'Only her name', hint: '' },
+                { t: 'Only the old words', hint: 'Selecting doesn’t copy. Her name is still on the clipboard.' }, { t: 'Nothing at all', hint: 'The paste fills the selection with what is on the clipboard.' }],
+            answer: 1, why: 'Pasting over selected text replaces it.' },
+          { acts: ['Jordan copies a phone number in Outlook.', `He presses ${K('Alt', 'Tab')} to get to Word.`, `He clicks the page and presses ${K('Ctrl', 'V')}.`], ask: 'What gets pasted?',
+            opts: [{ t: 'The phone number', hint: '' }, { t: 'Nothing. The copy stays in Outlook.', hint: 'The clipboard follows you into every app.' },
+                { t: 'A picture of the Outlook window', hint: `${K('Alt', 'Tab')} only switches windows. It doesn’t copy anything.` }, { t: 'Whatever he last copied in Word', hint: 'There is only one clipboard, shared by every app.' }],
+            answer: 0, why: 'One clipboard is shared by every app on the laptop.' },
+          { acts: ['Sofia copies a quote.', 'She highlights a different sentence with the mouse.', `She clicks a box and presses ${K('Ctrl', 'V')}.`], ask: 'What gets pasted?',
+            opts: [{ t: 'The highlighted sentence', hint: `Highlighting isn’t copying. She never pressed ${K('Ctrl', 'C')} on it.` }, { t: 'The quote', hint: '' },
+                { t: 'The quote and the sentence', hint: 'The clipboard holds one thing at a time.' }, { t: 'Nothing', hint: 'The quote is still on the clipboard.' }],
+            answer: 1, why: 'Highlighting on its own doesn’t change the clipboard.' }],
+      msg: 'You tracked the clipboard through every story.' },
+
+    { kind: 'hunt', title: 'Carnival hunt', sc: 'SC2', prompt: `Use ${K('Ctrl', 'F')} to answer all four questions about the athletics carnival.`,
+      url: 'school portal / Sport / Athletics carnival', doc: CARNIVAL,
+      items: [
+          { ask: 'The 800 m race starts at', accept: v => /^0?1[:.]?45(\s*pm)?$/i.test(v),
+            hint: v => /10[:.]?40/.test(v) ? 'That’s the 1500 m. Search for <b>800</b>.' : /1[:.]?20/.test(v) ? 'That’s the warm-up time. Read the next match.' : /1[:.]?00|^1$/.test(v) ? 'That’s the 200 m finals.' : 'Search for <b>800</b> and read each match.' },
+          { ask: 'One sausage from the sizzle costs', accept: v => /^\$?\s*4(\.00)?(\s*dollars)?$/i.test(v),
+            hint: v => /2[.]?50/.test(v) ? 'That’s a drink.' : /1[.]?50/.test(v) ? 'That’s an ice block.' : /5/.test(v) ? 'That’s the meal deal with a drink. Just one sausage?' : 'Search for <b>sausage</b>.' },
+          { ask: 'If it rains, the new date is', accept: v => /\b13\b/.test(v),
+            hint: v => /\b5\b/.test(v) ? 'That’s the carnival day itself.' : /6[:.]?30/.test(v) ? 'That’s when to check the app.' : 'Search for <b>rain</b>.' },
+          { ask: 'Lost property goes to the', accept: v => /sports?\s*office/i.test(v),
+            hint: v => /office/i.test(v) ? 'Which office? Read the match carefully.' : /pool/i.test(v) ? 'That’s only if nobody collects it. Where does it go first?' : 'Search for <b>lost</b>.' }],
+      msg: `Four answers, no scrolling. ${K('Ctrl', 'F')} plus a good key word is the fastest way through a long page.` },
+
+    { kind: 'mimic', title: 'Copycat keys', sc: 'SC1', prompt: 'The labels are gone! Press the same keys that light up pink.',
+      codes: ['KeyZ', 'KeyF', 'KeyX', 'KeyV', 'KeyS', 'KeyA', 'KeyY', 'KeyC'],
+      msg: `You found every key. Bonus: ${K('Ctrl', 'Z')} undo, ${K('Ctrl', 'Y')} redo, ${K('Ctrl', 'X')} cut and ${K('Ctrl', 'S')} save are worth learning too.` },
+
+    { kind: 'folders', title: 'Big backup', sc: 'SC2', prompt: 'Back up all three subject folders onto the USB drive. Shortcuts only!', usb: 'USB drive (E:)',
+      folders: [
+          { name: 'Science', files: ['experiment.docx', 'results.xlsx', 'graph.png', 'safety.pdf'] },
+          { name: 'English', files: ['poem.docx', 'speech.pptx', 'novel-notes.docx', 'quotes.txt'] },
+          { name: 'Art', files: ['sketch.jpg', 'palette.jpg', 'still-life.jpg', 'final.jpg'] }],
+      msg: `Three folders, three rounds of ${K('Ctrl', 'A')}, ${K('Ctrl', 'C')} and ${K('Ctrl', 'V')}. Each copy replaced the last one on the clipboard.` },
+
+    { kind: 'snip', title: 'Snip it tight', sc: 'SC2', prompt: `Use ${K('Win', 'Shift', 'S')} to snip each item on its own, with no extra space around it.`,
+      rounds: [
+          { name: 'bookmark', step: 'Snip just the bookmark', ask: 'Snip just the <b>bookmark</b>', ok: a => a <= 0.62,
+            hint: a => a > 1 ? 'That snip is wider than it is tall. The bookmark is tall and thin, so your box should be too.' : 'Close! There is too much space around the bookmark. Drag a tighter box.' },
+          { name: 'banner', step: 'Snip just the banner', ask: 'Snip just the <b>banner</b>', ok: a => a >= 2.2,
+            hint: a => a < 1 ? 'That snip is taller than it is wide. The banner is long and flat.' : 'Close! There is too much space above or below the banner. Drag a tighter box.' }],
+      msg: 'Tight snips look neat in your work and show only what matters.' },
+
+    { kind: 'cloze', title: 'Fill the gaps', sc: 'SC1', prompt: 'Drag the missing keys into the gaps. Some keys are not needed.',
+      lines: [
+          `To see every match of <i>homework</i>, press ${K('Ctrl')} + [F], type the word, then press [Enter] to jump along.`,
+          `For a picture of just the graph, hold [Win] + [Shift] and tap ${K('S')}.`,
+          'To jump back to the window you used last, hold [Alt] and tap [Tab] once.',
+          `Your essay is highlighted. To put a copy on the clipboard, press ${K('Ctrl')} + [C].`,
+          `A link is on your clipboard. Click the answer box, then press [Ctrl] + ${K('V')}.`],
+      extra: ['V', 'A', 'Esc', 'Space'],
+      hints: { F: 'The find shortcut uses F.', Enter: 'In the find box, Enter jumps to the next match.', Win: 'The snip shortcut starts with the Windows key.', Shift: 'The snip shortcut uses Win, Shift and S.',
+          Alt: 'You hold Alt to switch windows.', Tab: 'Tab moves along the window picker.', C: 'Read the copy sentence again. Which letter copies?', Ctrl: 'Paste uses the same hold key as copy and find.' },
+      msg: 'Every gap filled. You know these shortcuts inside out.' },
+
+    { kind: 'tf', title: 'True or false', sc: 'SC3', prompt: 'Decide if each statement is true or false. Go fast!',
+      rounds: [
+          { s: `${K('Ctrl', 'F')} can find words that are inside a picture or a snip.`, a: false, why: 'Find only searches text. Words in a picture are just pixels.' },
+          { s: `${K('Alt', 'Tab')} closes the window you were using.`, a: false, why: 'It only switches. Both windows stay open.' },
+          { s: `${K('Ctrl', 'C')} removes the text from the page.`, a: false, why: 'Copy leaves the original exactly where it is.' },
+          { s: `${K('Alt', 'Tab')} can switch between more than two windows.`, a: true, why: `Keep holding ${K('Alt')} and tap ${K('Tab')} again to move further along.` },
+          { s: 'You can paste the same copied thing many times.', a: true, why: 'It stays on the clipboard until you copy something new.' },
+          { s: `${K('Ctrl', 'F')} searches every tab you have open.`, a: false, why: 'It only searches the page you are on.' },
+          { s: 'A snip goes onto the clipboard, just like copied text.', a: true, why: `That’s why ${K('Ctrl', 'V')} can paste it straight away.` },
+          { s: `${K('Ctrl', 'V')} can paste files in File Explorer, not just words.`, a: true, why: 'Copy and paste work on files too.' }],
+      msg: 'Eight statements sorted.' },
+
+    { kind: 'order', title: 'Graph to Stile', sc: 'SC3', prompt: 'You’re in Word. Order the steps to get the website’s graph into Stile.',
+      tiles: [['at1', `${K('Alt', 'Tab')} to the website`], ['snip', K('Win', 'Shift', 'S')], ['drag', 'Drag a box around the graph'], ['at2', `${K('Alt', 'Tab')} to Stile`], ['cl', 'Click the answer box'], ['v', K('Ctrl', 'V')]],
+      order: ['at1', 'snip', 'drag', 'at2', 'cl', 'v'],
+      hints: { at1: 'You start in Word. Get to the website first so the graph is on screen.', snip: 'Start the snip once the graph is on screen.', drag: 'Drag the box straight after starting the snip.',
+          at2: 'Switch to Stile once the snip is on the clipboard.', cl: 'Click the answer box just before pasting.', v: 'Pasting is the very last step.' },
+      msg: 'Switch, snip, drag, switch, click, paste.' }
+];
+const TOTAL = QS.length;
+const CHIP = { form: 'Try it', relay: 'Multiple choice', hunt: 'Try it', mimic: 'Press it', folders: 'Try it', snip: 'Try it', cloze: 'Drag and drop', tf: 'True or false', order: 'Put in order' };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ========================== Buckles (localStorage) ======================= */
+const PAGE_ID = 'keyboard-shortcuts-fast-finisher';
+QS.forEach(q => { q.id = q.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'); q.buckles = 1; });
+const Buckles = {
+    key: 'buckles-shared',
+    posKey: 'pos-' + PAGE_ID,
+    ns(id) { return PAGE_ID + ':' + id; },
+    load() { try { return JSON.parse(localStorage.getItem(this.key)) || {}; } catch (e) { return {}; } },
+    save(d) { try { localStorage.setItem(this.key, JSON.stringify(d)); } catch (e) {} },
+    isDone(id) { return !!this.load()[this.ns(id)]; },
+    award(id, n) { const d = this.load(); const k = this.ns(id); if (!d[k]) { d[k] = n; this.save(d); } },
+    total() { return Object.values(this.load()).reduce((a, b) => a + b, 0); },
+    setPos(i) { try { localStorage.setItem(this.posKey, String(i)); } catch (e) {} },
+    getPos() { try { const v = parseInt(localStorage.getItem(this.posKey), 10); return isNaN(v) ? 0 : v; } catch (e) { return 0; } }
+};
+function refreshCount() { $('#buckleCount').textContent = Buckles.total(); }
+function celebrate(n) {
+    const a = $('#award');
+    $('#awardText').textContent = '+' + n + ' Buckle' + (n > 1 ? 's' : '') + '!';
+    a.classList.remove('hide'); a.classList.add('show');
+    burstConfetti();
+    setTimeout(() => { a.classList.remove('show'); a.classList.add('hide'); setTimeout(() => a.classList.remove('hide'), 360); }, 1100);
+}
+function burstConfetti() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'confetti-canvas';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+    const colors = ['#ea008a', '#1b1f45', '#f7a8d4', '#c3c6d0'], cx = innerWidth / 2, cy = innerHeight / 2, parts = [];
+    for (let i = 0; i < 150; i++) {
+        const angle = Math.random() * Math.PI * 2, speed = 4 + Math.random() * 10;
+        parts.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4, size: 5 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)], rot: Math.random() * Math.PI, vrot: (Math.random() - .5) * .3, life: 0 });
+    }
+    const gravity = 0.22, drag = 0.992; let frame = 0;
+    (function tick() {
+        frame++;
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        parts.forEach(p => {
+            p.vx *= drag; p.vy = p.vy * drag + gravity; p.x += p.vx; p.y += p.vy; p.rot += p.vrot; p.life++;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.max(0, 1 - p.life / 95);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); ctx.restore();
+        });
+        if (frame < 95) requestAnimationFrame(tick); else canvas.remove();
+    })();
+}
+
+/* ---------- flow ---------- */
+const skip = $('#skip');
+let qi = 0, firstTry = [], tries = 0, mode = 'check', cur = null;
+function render() {
+    runId++; cleanup();
+    content.innerHTML = ''; tries = 0; mode = 'check';
+    const q = QS[qi];
+    counter.innerHTML = `Question <b>${qi + 1}</b> / ${TOTAL}`;
+    Buckles.setPos(qi);
+    progress.style.width = (qi / TOTAL * 100) + '%';
+    const wrap = el('div', 'q');
+    wrap.appendChild(el('div', 'qhead', `<div class="qtitle">${q.title}</div><div class="tchip">${CHIP[q.kind]}</div><div class="sctag">${q.sc}</div>`));
+    wrap.appendChild(el('div', 'prompt', q.prompt));
+    const body = el('div', 'body'); wrap.appendChild(body); content.appendChild(wrap);
+    cur = KINDS[q.kind](q, body);
+    say(Buckles.isDone(q.id) ? `${cur.instr} You’ve already earned this buckle.` : cur.instr);
+    btn.hidden = false; btn.textContent = 'Check'; skip.hidden = false;
+    refresh();
+}
+function refresh() { if (mode === 'check') btn.disabled = !cur.ready(); }
+function autoCheck() { const id = runId; setTimeout(() => { if (id === runId && mode === 'check' && cur.ready()) check(); }, 450); }
+function check() {
+    tries++;
+    const r = cur.check();
+    if (r.ok) {
+        if (tries === 1 && !cur.missed) firstTry[qi] = true;
+        { const q = QS[qi]; if (!Buckles.isDone(q.id)) { Buckles.award(q.id, q.buckles); refreshCount(); celebrate(q.buckles); } }
+        say(`<b>Correct.</b> ${QS[qi].msg}`);
+        mode = 'next'; btn.disabled = false; btn.textContent = qi === TOTAL - 1 ? 'Finish' : 'Next'; skip.hidden = true;
+        btn.classList.remove('pop-in'); void btn.offsetWidth; btn.classList.add('pop-in');
+        if (cur.done) cur.done();
+        btn.focus({ preventScroll: true });
+    } else {
+        say(`<b class="no">Not quite.</b> ${r.hint}`);
+        refresh();
+    }
+}
+const advance = () => { if (qi === TOTAL - 1) finish(); else { qi++; render(); } };
+btn.onclick = () => {
+    if (btn.disabled) return;
+    if (mode === 'check') check(); else advance();
+};
+skip.onclick = advance;
+const enterSubmits = inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!btn.disabled && mode === 'check') check(); } });
+function finish() {
+    runId++; cleanup();
+    content.innerHTML = '';
+    btn.hidden = true; skip.hidden = true;
+    counter.innerHTML = '<b>Complete</b>';
+    progress.style.width = '100%';
+    const n = firstTry.filter(Boolean).length;
+    Buckles.setPos(TOTAL);
+    say('Take a screenshot of this screen and paste it into Stile as evidence of your extension work.');
+    const c = el('div', 'center');
+    const dots = QS.map((_, i) => `<span class="${firstTry[i] ? 'y' : ''}">${i + 1}</span>`).join('');
+    const earned = QS.filter(q => Buckles.isDone(q.id)).length;
+    const card = el('div', 'scorecard pop-in', `<img src="buckle.svg" alt="" class="done-buckle" onerror="this.style.display='none'"><div class="big">${earned} / ${TOTAL}</div><div class="dlbl">Buckles earned</div>
+        <div class="dlbl sub">Correct on the first try: ${n} / ${TOTAL}</div><div class="dots">${dots}</div>`);
+    const again = el('button', 'again', 'Start again');
+    again.onclick = () => { qi = 0; firstTry = []; Buckles.setPos(0); render(); };
+    c.append(card, again); content.appendChild(c);
+}
+
+/* =========================================================
+   QUESTION TYPES
+   ========================================================= */
+const KINDS = {
+    /* ---------- fill a form with copy and paste only ---------- */
+    form(q, body) {
+        body.classList.add('row3');
+        const Lp = el('div', 'panel', `<div class="ph">${q.from}</div>`), Rp = el('div', 'panel', `<div class="ph">${q.to}</div>`);
+        Lp.style.flex = '1.15'; Rp.style.flex = '1';
+        const mail = el('div', 'mail', q.mail), fb = el('div', 'formbox');
+        const ins = q.fields.map(f => {
+            const row = el('label', 'field', `<span>${f.label}</span>`), inp = el('input', 'ain');
+            inp.type = 'text'; inp.spellcheck = false; inp.autocomplete = 'off'; inp.placeholder = 'Paste here';
+            row.appendChild(inp); fb.appendChild(row);
+            inp.addEventListener('beforeinput', e => {
+                if (e.inputType.indexOf('insert') === 0 && e.inputType !== 'insertFromPaste') { e.preventDefault(); say(`No typing! Highlight the words in the email, press ${K('Ctrl', 'C')}, click the box, then press ${K('Ctrl', 'V')}.`); }
+            });
+            inp.addEventListener('drop', e => e.preventDefault());
+            inp.addEventListener('paste', () => setTimeout(() => { inp.value = inp.value.replace(/^[\s.,;:!]+|[\s.,;:!]+$/g, ''); inp.classList.remove('wrong'); refresh(); }, 0));
+            inp.addEventListener('input', () => { inp.classList.remove('wrong'); refresh(); });
+            enterSubmits(inp);
+            return inp;
+        });
+        Lp.append(mail); Rp.append(fb);
+        const arrow = el('div', 'arr', `<svg viewBox="0 0 40 40" width="40" height="40"><path d="M6 20h26M22 10l10 10-10 10" fill="none" stroke="${PK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+        body.append(Lp, arrow, Rp);
+        const clean = v => norm(v).toLowerCase();
+        return {
+            missed: false,
+            instr: `Highlight each detail in the email with the mouse, copy it with ${K('Ctrl', 'C')}, then paste it into the matching box.`,
+            ready: () => ins.every(i => i.value.trim() !== ''),
+            check() {
+                let bad = 0, hint = null;
+                q.fields.forEach((f, i) => {
+                    const inp = ins[i]; if (inp.disabled) return;
+                    if (clean(inp.value) === clean(f.want)) { inp.classList.add('right'); inp.disabled = true; }
+                    else { bad++; shake(inp); if (!hint) hint = f.hint; }
+                });
+                return bad ? { ok: false, hint: (bad > 1 ? `${bad} boxes need fixing. ` : '') + hint + ` Clear it with ${K('Ctrl', 'A')} then <kbd>Delete</kbd>.` } : { ok: true };
+            }
+        };
+    },
+
+    /* ---------- what gets pasted? ---------- */
+    relay(q, body) {
+        const api = rounds(body, 'Story', q.rounds, (R, area, ctl) => {
+            area.insertAdjacentHTML('beforeend', `<div class="story">${R.acts.map((a, i) => `<div class="act"><span class="n">${i + 1}</span><span>${a}</span></div>`).join('')}</div><div class="qask">${R.ask}</div>`);
+            const g = el('div', 'opts g2 tight');
+            const els = R.opts.map((o, i) => { const b = el('button', 'opt', `<span class="l">${L[i]}</span><span>${o.t}</span>`); g.appendChild(b); return b; });
+            area.appendChild(g);
+            choose(els, R.answer, R.opts.map(o => o.hint), ctl, R.why, 2400);
+        }, { instr: 'Read the steps, then click what gets pasted.' });
+        return Object.assign(api, { instr: 'Read the steps, then click what gets pasted.', check: () => ({ ok: api.ready(), hint: 'Finish every story.' }) });
+    },
+
+    /* ---------- Ctrl + F treasure hunt ---------- */
+    hunt(q, body) {
+        body.classList.add('top');
+        const bro = el('div', 'bro', `<div class="bbar"><div class="bnav">${navIco}</div><div class="burl">${q.url}</div></div><div class="bpage"><div class="doc">${q.doc}</div></div>`);
+        const page = bro.querySelector('.bpage'), doc = bro.querySelector('.doc'), orig = doc.innerHTML;
+        const fbar = el('div', 'fbar', `<input type="text" placeholder="Find on page" spellcheck="false" aria-label="Find on page"><span class="fc"></span><button data-d="-1" aria-label="Previous match">${upIco}</button><button data-d="1" aria-label="Next match">${downIco}</button><button data-x aria-label="Close">${xIco}</button>`);
+        fbar.hidden = true; bro.appendChild(fbar);
+        const col = el('div', 'hcol');
+        const ins = q.items.map(it => {
+            const lb = el('label', 'hq', `<span>${it.ask}</span>`), inp = el('input', 'ain');
+            inp.type = 'text'; inp.placeholder = '?'; inp.spellcheck = false; inp.autocomplete = 'off';
+            lb.appendChild(inp); col.appendChild(lb);
+            inp.addEventListener('input', () => { inp.classList.remove('wrong'); refresh(); });
+            enterSubmits(inp);
+            return inp;
+        });
+        body.append(bro, col);
+        const fin = fbar.querySelector('input'), fc = fbar.querySelector('.fc');
+        let hits = [], at = -1, opened = false;
+        const api = { missed: false };
+        const scrollTo = mk => { const from = page.scrollTop, to = Math.max(0, mk.offsetTop - page.clientHeight * .35); play(380, k => page.scrollTop = from + (to - from) * easeInOut(k)); };
+        const goHit = i => { if (!hits.length) return; at = (i + hits.length) % hits.length; hits.forEach((h, j) => h.classList.toggle('on', j === at)); fc.textContent = `${at + 1}/${hits.length}`; scrollTo(hits[at]); };
+        const run = term => { hits = findHits(doc, orig, term); at = -1; fc.textContent = term.trim().length < 2 ? '' : hits.length ? '' : '0/0'; if (hits.length) goHit(0); };
+        const open = () => { fbar.hidden = false; fin.focus(); fin.select(); if (!opened) { opened = true; say(`Type a key word. Press ${K('Enter')} to jump between matches.`); } };
+        const close = () => { fbar.hidden = true; doc.innerHTML = orig; hits = []; };
+        listen(document, 'keydown', e => {
+            if (e.ctrlKey && e.code === 'KeyF') { e.preventDefault(); open(); }
+            else if (e.key === 'Escape' && !fbar.hidden) close();
+        });
+        fin.addEventListener('input', () => run(fin.value));
+        fin.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goHit(at + (e.shiftKey ? -1 : 1)); } });
+        fbar.querySelectorAll('[data-d]').forEach(b => b.onclick = () => goHit(at + +b.dataset.d));
+        fbar.querySelector('[data-x]').onclick = close;
+        return Object.assign(api, {
+            instr: `Press ${K('Ctrl', 'F')}, search for a key word from each question, then type your answers.`,
+            ready: () => ins.every(i => i.value.trim() !== ''),
+            check() {
+                if (!opened) { api.missed = true; return { ok: false, hint: `Use ${K('Ctrl', 'F')} instead of scrolling. Try searching for a word like <b>sausage</b>.` }; }
+                let bad = 0, hint = null;
+                q.items.forEach((it, i) => {
+                    const inp = ins[i]; if (inp.disabled) return;
+                    const v = inp.value.trim();
+                    if (it.accept(v)) { inp.classList.add('right'); inp.disabled = true; }
+                    else { bad++; shake(inp); if (!hint) hint = it.hint(v); }
+                });
+                return bad ? { ok: false, hint: (bad > 1 ? `${bad} answers need fixing. ` : '') + hint } : { ok: true };
+            }
+        });
+    },
+
+    /* ---------- copy the pink keys on a blank keyboard ---------- */
+    mimic(q, body) {
+        const D = dock({ width: 470, noLabels: true, live: false });
+        const right = el('div', 'mcol'); body.append(D.el, right);
+        const list = shuffle(q.codes);
+        let tok = 0, lock = false, R = null;
+        const loop = async code => {
+            const t = ++tok, ok = () => t === tok, codes = ['ControlLeft', code];
+            await wait(400); if (!ok()) return;
+            while (ok()) {
+                for (const c of codes) { if (!ok()) return; D.kb.demoKey(c, true); await wait(600); }
+                await wait(1300); if (!ok()) return;
+                D.kb.demoClear(); await wait(900);
+            }
+        };
+        const ROW = c => { const l = c.slice(3); return 'QWERTYUIOP'.includes(l) ? 'top' : 'ASDFGHJKL'.includes(l) ? 'middle' : 'bottom'; };
+        const INSTR = 'Watch the pink keys, then press the same shortcut on your own keyboard.';
+        const api = rounds(right, 'Round', list, (code, area, ctl) => {
+            R = { code, ctl }; lock = false;
+            list.forEach(c => D.kb.label(c, '')); D.kb.mark([]); D.kb.demoClear(); loop(code);
+            area.insertAdjacentHTML('beforeend', `<div class="qask">Which keys are lighting up?</div><div class="tip">Press the same two keys on your keyboard. The letters are hidden, so use where the key sits to work it out.</div>`);
+        }, { instr: INSTR });
+        listen(document, 'keydown', e => {
+            if (!e.ctrlKey || !/^Key[A-Z]$/.test(e.code)) return;
+            e.preventDefault();
+            if (mode !== 'check' || lock || !R || api.r >= list.length) return;
+            const l = e.code.slice(3);
+            if (e.code === R.code) {
+                lock = true; tok++; D.kb.demoClear(); D.kb.label('ControlLeft', 'Ctrl'); D.kb.label(e.code, l); D.kb.mark(['ControlLeft', e.code]);
+                R.ctl.right(`That was ${K('Ctrl', l)}. It ${doesOf(e.code)}.`, 2200);
+            } else R.ctl.wrong(`You pressed ${K('Ctrl', l)}. The pink letter is on the ${ROW(R.code)} letter row. Count along from the left.`);
+        });
+        return Object.assign(api, { instr: INSTR, check: () => ({ ok: api.ready(), hint: 'Finish every round.' }) });
+    },
+
+    /* ---------- back up three folders ---------- */
+    folders(q, body) {
+        const wrap = el('div', 'fxw4');
+        const mk = (title, path, ico, cls = '') => { const w = el('div', 'fx ' + cls, `<div class="fxh">${ico}<span>${title}</span><svg class="wc" viewBox="0 0 64 14"><g stroke="#8b90a8" stroke-width="2.2" stroke-linecap="round" fill="none"><line x1="2" y1="7" x2="12" y2="7"/><rect x="26" y="2" width="10" height="10"/><path d="M52 2l10 10M62 2L52 12"/></g></svg></div><div class="fxp">${path}</div><div class="fxg"></div><div class="fxs"></div>`); w.tabIndex = 0; return w; };
+        const W = q.folders.map(f => ({ name: f.name, files: f.files, el: mk(f.name, `This PC › Documents › ${f.name}`, folderIco), chosen: new Set(), items: [] }));
+        const U = mk(q.usb, `This PC › ${q.usb}`, usbIco, 'usb');
+        wrap.append(...W.map(w => w.el), U); body.appendChild(wrap);
+        const TOT = W.reduce((a, w) => a + w.files.length, 0), gu = U.querySelector('.fxg'), su = U.querySelector('.fxs');
+        const onB = new Map(); let clip = null;
+        const api = { missed: false };
+        const paint = w => { w.items.forEach((f, i) => f.classList.toggle('sel', w.chosen.has(i))); w.el.querySelector('.fxs').textContent = `${w.files.length} items` + (w.chosen.size ? `  |  ${w.chosen.size} selected` : ''); };
+        const paintU = fresh => {
+            gu.innerHTML = '';
+            if (!onB.size) gu.innerHTML = '<div class="fxempty">This drive is empty.</div>';
+            [...onB.entries()].forEach(([k, v]) => gu.appendChild(el('div', 'file' + (fresh.includes(k) ? ' new' : ''), `${fileIcon(v.nm, v.n)}<span>${v.nm}</span>`)));
+            su.textContent = `${onB.size} of ${TOT} files backed up`;
+        };
+        W.forEach((w, wi) => {
+            const g = w.el.querySelector('.fxg');
+            w.items = w.files.map((nm, i) => {
+                const f = el('div', 'file', `${fileIcon(nm, wi * 4 + i)}<span>${nm}</span>`); g.appendChild(f);
+                f.addEventListener('pointerdown', e => { if (e.ctrlKey) { w.chosen.has(i) ? w.chosen.delete(i) : w.chosen.add(i); } else { w.chosen.clear(); w.chosen.add(i); } paint(w); });
+                return f;
+            });
+            g.addEventListener('pointerdown', e => { if (e.target === g) { w.chosen.clear(); paint(w); } });
+            paint(w);
+        });
+        listen(document, 'keydown', e => {
+            if (!e.ctrlKey || !['KeyA', 'KeyC', 'KeyV'].includes(e.code) || mode !== 'check') return;
+            e.preventDefault();
+            const a = document.activeElement, wi = W.findIndex(x => x.el === a), w = W[wi], isU = a === U;
+            if (!w && !isU) { say('Click inside one of the windows first.'); return; }
+            if (e.code === 'KeyA') {
+                if (w) { w.files.forEach((_, i) => w.chosen.add(i)); paint(w); say(`All ${w.files.length} files in ${w.name} are selected.`); }
+                else say('That selects what is already on the USB. Pick a subject folder to copy from.');
+            } else if (e.code === 'KeyC') {
+                if (isU) { say('Copy from a subject folder, not the USB.'); return; }
+                if (!w.chosen.size) { say(`Nothing is selected in ${w.name} yet.`); return; }
+                clip = { from: wi, full: w.chosen.size === w.files.length, list: [...w.chosen].map(i => ({ k: `${wi}:${i}`, nm: w.files[i], n: wi * 4 + i })) };
+                w.el.querySelector('.fxs').textContent = `${clip.list.length} item${clip.list.length > 1 ? 's' : ''} copied`;
+                say(`Copied ${clip.list.length} file${clip.list.length > 1 ? 's' : ''} from ${w.name}. Now paste them onto the USB.`);
+            } else {
+                if (w) { say('That would paste into the same kind of folder. Click the USB window first.'); return; }
+                if (!clip) { say(`Nothing is copied yet. Select a folder’s files and press ${K('Ctrl', 'C')}.`); return; }
+                const fresh = clip.list.filter(c => !onB.has(c.k)).map(c => c.k);
+                clip.list.forEach(c => onB.set(c.k, c)); paintU(fresh);
+                if (!clip.full) { api.missed = true; say(`Only some of the ${W[clip.from].name} files were copied. Go back and use ${K('Ctrl', 'A')} to get them all.`); }
+                else if (!fresh.length) say(`Those files are already on the USB. Copy a different folder.`);
+                else if (onB.size < TOT) say(`<b>Nice.</b> ${onB.size} of ${TOT} files backed up. On to the next folder!`);
+                if (onB.size === TOT) { refresh(); autoCheck(); }
+            }
+        });
+        paintU([]);
+        return Object.assign(api, {
+            instr: `Click a subject folder, then ${K('Ctrl', 'A')}, ${K('Ctrl', 'C')}, click the USB drive and ${K('Ctrl', 'V')}. Repeat for each folder.`,
+            ready: () => onB.size === TOT,
+            check: () => ({ ok: onB.size === TOT, hint: 'Back up every file.' })
+        });
+    },
+
+    /* ---------- snip a shape tightly ---------- */
+    snip(q, body) {
+        body.classList.add('row3');
+        const S = steps(q.rounds.map(r => r.step));
+        const Lp = el('div', 'panel', '<div class="ph">Snip from here</div>'), Rp = el('div', 'panel', '<div class="ph">Paste your snip here</div>');
+        Lp.style.flex = '1.25'; Rp.style.flex = '1';
+        const board = el('div', 'snipboard', BOOKMARK + BANNER);
+        const pb = el('div', 'pbox'); pb.tabIndex = 0;
+        const sl = el('div', 'steps row'); sl.append(...S.items);
+        Lp.append(board, sl); Rp.append(pb);
+        const arrow = el('div', 'arr', `<svg viewBox="0 0 40 40" width="40" height="40"><path d="M6 20h26M22 10l10 10-10 10" fill="none" stroke="${PK}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+        body.append(Lp, arrow, Rp);
+        let r = 0, busy = false;
+        const api = { missed: false };
+        const prompt = () => { pb.classList.remove('right', 'wrong'); pb.innerHTML = `<span>${q.rounds[r].ask}, then click here and press ${K('Ctrl', 'V')}</span>`; };
+        listen(window, 'focus', () => { if (r < q.rounds.length && mode === 'check') pb.focus(); });
+        listen(document, 'paste', e => {
+            if (mode !== 'check' || r >= q.rounds.length || busy) return;
+            e.preventDefault();
+            const im = [...((e.clipboardData && e.clipboardData.items) || [])].find(i => i.type.indexOf('image/') === 0);
+            if (!im) { api.missed = true; say(`That paste was text, not a picture. Snip with ${K('Win', 'Shift', 'S')} first.`); return; }
+            const f = im.getAsFile(); if (!f) return;
+            const url = URL.createObjectURL(f), img = new Image(), id = runId;
+            img.onload = () => {
+                if (id !== runId) return;
+                const a = img.naturalWidth / img.naturalHeight, R = q.rounds[r];
+                pb.innerHTML = ''; pb.appendChild(img); img.alt = 'Your snip';
+                if (R.ok(a)) {
+                    pb.classList.remove('wrong'); pb.classList.add('right'); r++; S.set(r);
+                    if (r < q.rounds.length) { busy = true; say(`<b>Snipped!</b> Nice and tight. Now snip just the <b>${q.rounds[r].name}</b>.`); wait(1800).then(() => { busy = false; prompt(); }); }
+                    else { refresh(); autoCheck(); }
+                } else { api.missed = true; shake(pb); say(`<b class="no">Not quite.</b> ${R.hint(a)}`); }
+            };
+            img.src = url;
+        });
+        prompt(); S.set(0);
+        return Object.assign(api, {
+            instr: `Press ${K('Win', 'Shift', 'S')} and drag a tight box around just the bookmark. Then paste it.`,
+            ready: () => r >= q.rounds.length,
+            check: () => ({ ok: r >= q.rounds.length, hint: 'Snip both items.' })
+        });
+    },
+
+    /* ---------- drag keys into sentence gaps ---------- */
+    cloze(q, body) {
+        const cz = el('div', 'cz'), zones = [], wants = [];
+        q.lines.forEach(line => {
+            const p = el('div', 'czl');
+            line.split(/\[([^\]]+)\]/).forEach((part, i) => {
+                if (i % 2 === 0) { p.insertAdjacentHTML('beforeend', part); return; }
+                const s = el('span', 'slot islot'); s.tabIndex = 0; p.appendChild(s); wants.push(part);
+                zones.push({ el: s, box: s, cap: 1, want: part, onPut: () => s.classList.add('filled'), onTake: () => s.classList.remove('filled') });
+            });
+            cz.appendChild(p);
+        });
+        const pool = el('div', 'pool grid2');
+        body.append(cz, pool);
+        const Dn = dnd({ el: pool, box: pool, cap: Infinity, pool: true }, zones, () => { zones.forEach(z => z.el.classList.remove('wrong')); refresh(); });
+        shuffle([...wants, ...q.extra]).forEach(t => { const tl = Dn.tile(t); tl.dataset.v = t; pool.appendChild(tl); });
+        return {
+            missed: false,
+            instr: 'Drag each key into a gap (or tap a key, then a gap), then press <b>Check</b>.',
+            ready: () => zones.every(z => z.box.querySelector('.tile')),
+            check() {
+                let bad = 0, hint = null;
+                zones.forEach(z => {
+                    const t = z.box.querySelector('.tile'); if (!t) return;
+                    t.classList.remove('wrong'); void t.offsetWidth;
+                    if (t.dataset.v === z.want) { t.classList.add('right'); z.locked = true; }
+                    else { bad++; t.classList.add('wrong'); z.el.classList.add('wrong'); if (!hint) hint = q.hints[z.want]; }
+                });
+                return bad ? { ok: false, hint: (bad > 1 ? `${bad} keys need moving. ` : '') + hint } : { ok: true };
+            }
+        };
+    },
+
+    /* ---------- true or false ---------- */
+    tf(q, body) {
+        const api = rounds(body, 'Statement', shuffle(q.rounds), (R, area, ctl) => {
+            area.insertAdjacentHTML('beforeend', `<div class="tfs">${R.s}</div>`);
+            const g = el('div', 'opts tf'); const els = ['True', 'False'].map(t => { const b = el('button', 'opt', t); g.appendChild(b); return b; });
+            area.appendChild(g);
+            choose(els, R.a ? 0 : 1, [R.why, R.why], ctl, R.why, 2400);
+        }, { instr: 'Click True or False.' });
+        return Object.assign(api, { instr: 'Click True or False.', check: () => ({ ok: api.ready(), hint: 'Finish every statement.' }) });
+    },
+
+    /* ---------- put the steps in order ---------- */
+    order(q, body) {
+        const sc = el('div', 'scene oscene', threeWin());
+        const col = el('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:320px';
+        const pool = el('div', 'pool col1'); pool.style.cssText = 'width:300px;align-self:stretch';
+        const zones = q.order.map((want, i) => {
+            const row = el('div', 'lrow', `<span class="num nv">${i + 1}</span>`), s = el('div', 'slot'); s.tabIndex = 0; row.appendChild(s); col.appendChild(row);
+            return { el: s, box: s, cap: 1, want, onPut: () => s.classList.add('filled'), onTake: () => s.classList.remove('filled') };
+        });
+        body.append(sc, col, pool);
+        const Dn = dnd({ el: pool, box: pool, cap: Infinity, pool: true }, zones, () => { zones.forEach(z => z.el.classList.remove('wrong')); refresh(); });
+        shuffle(q.tiles).forEach(([k, h]) => { const t = Dn.tile(h); t.classList.add('sm'); t.dataset.k = k; pool.appendChild(t); });
+        return {
+            missed: false,
+            instr: 'Drag the steps into order (or tap a step, then a number), then press <b>Check</b>.',
+            ready: () => zones.every(z => z.box.querySelector('.tile')),
+            check() {
+                let bad = 0, hint = null;
+                zones.forEach(z => {
+                    const t = z.box.querySelector('.tile'); if (!t) return;
+                    t.classList.remove('wrong'); void t.offsetWidth;
+                    if (t.dataset.k === z.want) { t.classList.add('right'); z.locked = true; }
+                    else { bad++; t.classList.add('wrong'); z.el.classList.add('wrong'); if (!hint) hint = q.hints[t.dataset.k]; }
+                });
+                return bad ? { ok: false, hint: (bad > 1 ? `${bad} steps need moving. ` : '') + hint } : { ok: true };
+            }
+        };
+    }
+
+};
+
+/* ---------- drag and drop (drag, or tap a tile then tap a target) ---------- */
+function dnd(pool, zones, onChange) {
+    let sel = null;
+    const all = () => [pool, ...zones];
+    const zoneOf = t => all().find(z => z.box.contains(t));
+    const armAll = on => zones.forEach(z => z.el.classList.toggle('armed', on && !z.locked));
+    const deselect = () => { if (sel) sel.classList.remove('sel'); sel = null; armAll(false); };
+    function moveTo(t, z) {
+        const from = zoneOf(t);
+        t.style.transform = ''; t.classList.remove('wrong');
+        z.box.appendChild(t);
+        if (from && from !== z && from.onTake) from.onTake(t);
+        if (z.onPut) z.onPut(t);
+        deselect(); onChange();
+    }
+    function put(t, z) {
+        const from = zoneOf(t);
+        if (z.locked || from === z) { t.style.transform = ''; return; }
+        if (z.cap === 1) {
+            const ex = z.box.querySelector('.tile');
+            if (ex) { if (ex.classList.contains('right')) { t.style.transform = ''; return; } moveTo(ex, pool); }
+        }
+        moveTo(t, z);
+    }
+    const hit = (x, y) => all().find(z => { const r = z.el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+    all().forEach(z => {
+        const act = () => { if (sel && !z.locked) put(sel, z); };
+        z.el.addEventListener('click', act);
+        z.el.addEventListener('keydown', e => { if (e.target === z.el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act(); } });
+    });
+    function tile(text) {
+        const t = el('span', 'tile', text);
+        t.tabIndex = 0; t.setAttribute('role', 'button');
+        const tap = () => {
+            if (t.classList.contains('right')) return;
+            t.style.transform = '';
+            const z = zoneOf(t);
+            if (z !== pool) { put(t, pool); return; }
+            if (sel === t) { deselect(); return; }
+            deselect(); sel = t; t.classList.add('sel'); armAll(true);
+        };
+        t.addEventListener('click', e => e.stopPropagation());
+        t.addEventListener('pointerdown', e => {
+            if (t.classList.contains('right') || e.button > 0) return;
+            e.preventDefault(); e.stopPropagation(); t.setPointerCapture(e.pointerId);
+            const sx = e.clientX, sy = e.clientY; let moved = false;
+            const move = ev => {
+                const dx = ev.clientX - sx, dy = ev.clientY - sy;
+                if (!moved && Math.hypot(dx, dy) > 6) { moved = true; t.classList.add('drag'); }
+                if (!moved) return;
+                t.style.transform = `translate(${dx / scaleK}px, ${dy / scaleK}px)`;
+                const h = hit(ev.clientX, ev.clientY);
+                all().forEach(z => z.el.classList.toggle('hover', z === h));
+            };
+            const up = ev => {
+                t.removeEventListener('pointermove', move); t.removeEventListener('pointerup', up); t.removeEventListener('pointercancel', up);
+                t.classList.remove('drag'); all().forEach(z => z.el.classList.remove('hover'));
+                if (!moved) { tap(); return; }
+                const h = hit(ev.clientX, ev.clientY);
+                if (h) put(t, h); else t.style.transform = '';
+            };
+            t.addEventListener('pointermove', move); t.addEventListener('pointerup', up); t.addEventListener('pointercancel', up);
+        });
+        t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); tap(); } });
+        return t;
+    }
+    return { tile };
+}
+/* ---------- scale to window ---------- */
+function fit() {
+    const st = $('#stage');
+    scaleK = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    st.style.transform = `scale(${scaleK})`;
+    st.style.margin = `${(720 * scaleK - 720) / 2}px ${(1280 * scaleK - 1280) / 2}px`;
+}
+window.addEventListener('resize', fit);
+fit();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    fit(); refreshCount();
+    const pos = Buckles.getPos();
+    if (pos >= TOTAL) finish(); else { qi = Math.max(0, pos); render(); }
+});
+</script>
+</body>
+</html>
