@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unicode Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@700;800;900&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Cuneiform&family=Noto+Sans+Runic&family=Noto+Sans+Phoenician&family=Noto+Sans+Linear+B&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --navy: #1b1f45; --pink: #ea008a; --grey: #9a9a9a; --soft: #c3c6d0;
+        --glyph: 'Barlow', 'Noto Sans Egyptian Hieroglyphs', 'Noto Sans Cuneiform', 'Noto Sans Runic', 'Noto Sans Phoenician', 'Noto Sans Linear B', 'Segoe UI', 'Segoe UI Historic', system-ui, sans-serif, 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji';
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+        font-family: 'Barlow', Helvetica Neue, Helvetica, Arial, sans-serif; color: var(--navy); background: #fff;
+        border-top: 6px solid var(--navy); display: flex; flex-direction: column; min-height: 100vh;
+    }
+    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 32px 48px 0; padding-bottom: 12px; border-bottom: 4px solid var(--navy); }
+    h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; margin: 0; line-height: 1; }
+    h1 span { color: var(--pink); }
+    .own { display: flex; align-items: center; gap: 10px; }
+    .own label { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .own input {
+        width: 150px; font-family: var(--glyph); font-size: 26px; font-weight: 700; text-align: center;
+        color: var(--navy); border: 3px solid var(--navy); border-radius: 8px; padding: 4px 10px; outline: none;
+    }
+    .own input:focus { border-color: var(--pink); }
+    .own input::placeholder { color: var(--soft); font-family: 'Barlow Condensed', sans-serif; font-size: 20px; letter-spacing: 0.04em; }
+
+    button {
+        font-family: 'Barlow Condensed', sans-serif; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        border: none; border-radius: 8px; cursor: pointer; color: var(--navy);
+    }
+    button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 48px 0; }
+    .tab { font-size: 16px; padding: 8px 14px; background: #fff; border: 3px solid var(--navy); }
+    .tab:hover { border-color: var(--pink); color: var(--pink); }
+    .tab[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+    main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 48px; padding: 24px 48px 48px; align-items: start; }
+
+    .caption { font-size: 19px; font-weight: 500; margin: 0 0 6px; }
+    .caption { margin-bottom: 18px; }
+    .key { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--navy); margin: 18px 0 0; padding-top: 14px; border-top: 2px solid #e6e7ec; }
+    .stat .bars { justify-content: center; margin-top: 6px; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+    .tile {
+        height: 112px; background: #fff; border: 3px solid var(--navy); display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 12px; padding: 0; text-transform: none; letter-spacing: 0;
+        transition: border-color .1s, background-color .1s, color .1s;
+    }
+    .tile:hover { border-color: var(--pink); }
+    .tile .g { font-family: var(--glyph); font-size: 44px; font-weight: 600; line-height: 1; height: 50px; display: flex; align-items: center; }
+    .tile.sel { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .bars { display: flex; gap: 4px; }
+    .bars i { width: 14px; height: 7px; border-radius: 2px; background: #e6e7ec; }
+    .bars i.on { background: var(--pink); }
+    .tile.sel .bars i:not(.on) { background: rgba(255,255,255,.18); }
+
+    .detail { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 22px; }
+    .hero { display: flex; align-items: center; gap: 24px; border-bottom: 4px solid var(--navy); padding-bottom: 20px; }
+    .big {
+        flex: 0 0 170px; height: 170px; border: 4px solid var(--pink); border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        font-family: var(--glyph); font-size: 110px; font-weight: 600; line-height: 1; color: var(--navy);
+    }
+    .big.pop { animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .who .name { font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 900; line-height: 1.05; margin: 0 0 6px; }
+    .who .script { font-size: 18px; font-weight: 600; color: var(--grey); margin: 0 0 14px; }
+    .badge { display: inline-block; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; border-radius: 6px; border: 3px solid var(--navy); }
+    .badge.yes { background: var(--navy); color: #fff; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat { border: 3px solid var(--navy); border-radius: 8px; padding: 10px 8px 8px; text-align: center; }
+    .stat .k { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey); }
+    .stat .v { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; line-height: 1.1; margin-top: 2px; }
+    .stat.hl { border-color: var(--pink); }
+    .stat.hl .v { color: var(--pink); }
+
+    .bytes h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 12px; }
+    .brow { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    .brow .lbl { flex: 0 0 74px; white-space: nowrap; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .sqs { display: flex; gap: 4px; }
+    .sq {
+        width: 38px; height: 46px; border: 3px solid var(--navy); border-radius: 6px; display: flex; align-items: center; justify-content: center;
+        font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800;
+    }
+    .sq:nth-child(4) { margin-right: 8px; }
+    .sq.on { background: var(--navy); color: #fff; }
+    .brow.used { animation: slide .3s ease-out both; }
+    @keyframes slide { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+    .brow.empty .lbl { color: var(--soft); }
+    .brow.empty .sq { border: 3px dashed var(--soft); color: transparent; }
+
+    @media (max-width: 1100px) {
+        main { grid-template-columns: 1fr; gap: 36px; }
+        .detail { position: static; order: -1; }
+    }
+    @media (max-width: 700px) {
+        header { margin: 24px 20px 0; flex-wrap: wrap; }
+        h1 { font-size: 32px; }
+        .tabs { margin: 16px 20px 0; }
+        main { padding: 20px 20px 40px; }
+        .hero { flex-direction: column; align-items: flex-start; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .sq { width: 28px; height: 36px; font-size: 20px; }
+        .brow .lbl { flex-basis: 52px; font-size: 15px; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Unicode <span>explorer</span></h1>
+    <div class="own">
+        <label for="own">Try your own</label>
+        <input id="own" placeholder="Any character" spellcheck="false" autocomplete="off">
+    </div>
+</header>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Writing systems"></nav>
+
+<main>
+    <section>
+        <p class="caption" id="caption"></p>
+        <div class="tiles" id="tiles"></div>
+        <p class="key"><span class="bars"><i class="on"></i><i class="on"></i><i></i><i></i></span> The pink bars on each character show how many bytes it needs (up to 4).</p>
+    </section>
+
+    <section class="detail" aria-live="polite">
+        <div class="hero">
+            <div class="big" id="big"></div>
+            <div class="who">
+                <p class="name" id="name"></p>
+                <p class="script" id="script"></p>
+                <span class="badge" id="badge"></span>
+            </div>
+        </div>
+        <div class="stats">
+            <div class="stat"><div class="k">Unicode</div><div class="v" id="code"></div></div>
+            <div class="stat"><div class="k">Number</div><div class="v" id="dec"></div></div>
+            <div class="stat hl"><div class="k">Bytes</div><div class="v" id="nbytes"></div><div id="sbars"></div></div>
+            <div class="stat"><div class="k">Bits</div><div class="v" id="nbits"></div></div>
+        </div>
+        <div class="bytes">
+            <h2>Stored in binary as</h2>
+            <div id="rows"></div>
+        </div>
+    </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+
+const SETS = [
+    { name: 'English (ASCII)', script: 'Basic Latin', caption: 'Letters, digits and punctuation from the original ASCII code.', chars: [
+        ['A', 'Capital A'], ['a', 'Lowercase a'], ['B', 'Capital B'], ['b', 'Lowercase b'], ['Z', 'Capital Z'], ['z', 'Lowercase z'],
+        ['0', 'Digit zero'], ['7', 'Digit seven'], ['!', 'Exclamation mark'], ['?', 'Question mark'], ['@', 'At sign'], ['#', 'Hash'], ['&', 'Ampersand'], ['+', 'Plus sign']] },
+    { name: 'Accents', script: 'Latin with accents', caption: 'Letters with accents and marks, used in French, Spanish, German, Māori and more.', chars: [
+        ['é', 'e with acute accent'], ['à', 'a with grave accent'], ['ñ', 'n with tilde'], ['ü', 'u with umlaut'], ['ç', 'c with cedilla'], ['ø', 'o with stroke'],
+        ['å', 'a with ring'], ['ß', 'Sharp s (German)'], ['ā', 'a with macron (Māori)'], ['ō', 'o with macron (Māori)'], ['ğ', 'g with breve (Turkish)'], ['ł', 'l with stroke (Polish)']] },
+    { name: 'Greek', script: 'Greek', caption: 'Used in Greek, and all through maths and science (think π).', chars: [
+        ['α', 'Alpha'], ['β', 'Beta'], ['γ', 'Gamma'], ['δ', 'Delta'], ['λ', 'Lambda'], ['μ', 'Mu'], ['π', 'Pi'], ['Σ', 'Capital sigma'], ['Δ', 'Capital delta'], ['Ω', 'Capital omega']] },
+    { name: 'Cyrillic', script: 'Cyrillic', caption: 'Used in Russian, Ukrainian, Bulgarian, Serbian and more.', chars: [
+        ['Б', 'Capital be'], ['Д', 'Capital de'], ['Ж', 'Capital zhe'], ['Я', 'Capital ya'], ['б', 'Lowercase be'], ['д', 'Lowercase de'], ['ж', 'Lowercase zhe'], ['я', 'Lowercase ya']] },
+    { name: 'Hebrew', script: 'Hebrew', caption: 'Used in Hebrew and Yiddish. Read from right to left.', chars: [
+        ['א', 'Alef'], ['ב', 'Bet'], ['ג', 'Gimel'], ['ד', 'Dalet'], ['ש', 'Shin'], ['ת', 'Tav']] },
+    { name: 'Arabic', script: 'Arabic', caption: 'Used in Arabic, Persian and Urdu. Read from right to left.', chars: [
+        ['ا', 'Alif'], ['ب', 'Ba'], ['ت', 'Ta'], ['س', 'Sin'], ['ع', 'Ain'], ['م', 'Mim'], ['ه', 'Ha'], ['ي', 'Ya']] },
+    { name: 'Hindi', script: 'Devanagari', caption: 'Devanagari is used in Hindi, Marathi, Nepali and Sanskrit.', chars: [
+        ['अ', 'a'], ['आ', 'aa'], ['क', 'ka'], ['म', 'ma'], ['न', 'na'], ['ॐ', 'Om']] },
+    { name: 'Chinese', script: 'Chinese characters', caption: 'Each character stands for a whole word or idea. There are tens of thousands of them.', chars: [
+        ['中', 'zhōng (middle)'], ['文', 'wén (writing)'], ['你', 'nǐ (you)'], ['好', 'hǎo (good)'], ['水', 'shuǐ (water)'], ['火', 'huǒ (fire)'], ['山', 'shān (mountain)'], ['人', 'rén (person)']] },
+    { name: 'Japanese', script: 'Japanese', caption: 'Japanese mixes three systems: hiragana, katakana and kanji.', chars: [
+        ['あ', 'Hiragana a'], ['い', 'Hiragana i'], ['か', 'Hiragana ka'], ['ア', 'Katakana a'], ['カ', 'Katakana ka'], ['日', 'Kanji: sun, day'], ['本', 'Kanji: book, origin']] },
+    { name: 'Korean', script: 'Hangul', caption: 'Each Hangul block is built from smaller letters.', chars: [
+        ['한', 'han'], ['글', 'geul'], ['가', 'ga'], ['나', 'na'], ['다', 'da'], ['사', 'sa']] },
+    { name: 'Symbols', script: 'Symbols', caption: 'Money, maths and everyday symbols.', chars: [
+        ['£', 'Pound sign'], ['¥', 'Yen sign'], ['€', 'Euro sign'], ['©', 'Copyright sign'], ['°', 'Degree sign'], ['±', 'Plus or minus'], ['×', 'Multiply'],
+        ['÷', 'Divide'], ['∞', 'Infinity'], ['√', 'Square root'], ['→', 'Right arrow'], ['★', 'Star'], ['♪', 'Music note'], ['✓', 'Tick']] },
+    { name: 'Emoji', script: 'Emoji', caption: 'Yes, emoji are characters too.', chars: [
+        ['😀', 'Grinning face'], ['😂', 'Tears of joy'], ['👍', 'Thumbs up'], ['🐧', 'Penguin'], ['🦘', 'Kangaroo'], ['🐨', 'Koala'],
+        ['🌏', 'Globe (Asia-Australia)'], ['🔥', 'Fire'], ['🚀', 'Rocket'], ['💻', 'Laptop'], ['🍕', 'Pizza'], ['🎉', 'Party popper']] },
+    { name: 'Ancient', script: 'Ancient scripts', caption: 'Writing from thousands of years ago, now stored on modern computers.', chars: [
+        ['ᚠ', 'Rune: fehu (wealth)'], ['ᚱ', 'Rune: raido (ride)'], ['𓀀', 'Hieroglyph: seated man'], ['𓂀', 'Hieroglyph: Eye of Horus'], ['𓆣', 'Hieroglyph: scarab beetle'],
+        ['𒀭', 'Cuneiform: dingir (god)'], ['𐤀', 'Phoenician: alf (ox)'], ['𐀀', 'Linear B: a']] }
+];
+
+const enc = new TextEncoder();
+const utf8 = ch => [...enc.encode(ch)].map(b => b.toString(2).padStart(8, '0'));
+const tabsEl = $('#tabs'), tilesEl = $('#tiles'), own = $('#own'), big = $('#big');
+let current = 0;
+
+SETS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.textContent = s.name; b.setAttribute('role', 'tab');
+    b.onclick = () => openSet(i, true);
+    tabsEl.appendChild(b);
+});
+
+function bars(n) { return `<span class="bars">${[0, 1, 2, 3].map(i => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`; }
+
+function openSet(i, pickFirst) {
+    current = i;
+    [...tabsEl.children].forEach((t, j) => t.setAttribute('aria-selected', j === i));
+    $('#caption').textContent = SETS[i].caption;
+    tilesEl.innerHTML = '';
+    SETS[i].chars.forEach(([ch, name]) => {
+        const n = enc.encode(ch).length, t = document.createElement('button');
+        t.className = 'tile';
+        t.innerHTML = `<span class="g">${ch}</span>${bars(n)}`;
+        t.setAttribute('aria-label', `${name}, ${n} byte${n > 1 ? 's' : ''}`);
+        t.onclick = () => { show(ch, name, SETS[i].script); mark(t); };
+        tilesEl.appendChild(t);
+    });
+    if (pickFirst) tilesEl.firstChild.click();
+}
+
+function mark(t) { [...tilesEl.children].forEach(x => x.classList.toggle('sel', x === t)); }
+
+function lookup(ch) {
+    for (const s of SETS) for (const [c, n] of s.chars) if (c === ch) return [n, s.script];
+    return ['Your character', 'Typed or pasted'];
+}
+
+function show(ch, name, script) {
+    const cp = ch.codePointAt(0), bytes = utf8(ch), n = bytes.length;
+    big.textContent = ch;
+    big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop');
+    $('#name').textContent = name;
+    $('#script').textContent = script;
+    const badge = $('#badge'), ascii = cp < 128;
+    badge.textContent = ascii ? 'In ASCII' : 'Not in ASCII';
+    badge.classList.toggle('yes', ascii);
+    $('#code').textContent = 'U+' + cp.toString(16).toUpperCase().padStart(4, '0');
+    $('#dec').textContent = cp.toLocaleString('en-AU');
+    $('#nbytes').textContent = n;
+    $('#sbars').innerHTML = bars(n);
+    $('#nbits').textContent = n * 8;
+    $('#rows').innerHTML = [0, 1, 2, 3].map(i => {
+        const b = bytes[i] || '00000000', used = i < n;
+        return `<div class="brow ${used ? 'used' : 'empty'}" style="animation-delay:${i * 0.12}s"${used ? '' : ' aria-hidden="true"'}>` +
+            `<span class="lbl">${used ? 'Byte ' + (i + 1) : 'Unused'}</span>` +
+            `<div class="sqs" aria-label="${used ? b : ''}">${[...b].map(d => `<div class="sq${used && d === '1' ? ' on' : ''}">${d}</div>`).join('')}</div></div>`;
+    }).join('');
+}
+
+function fromInput() {
+    const cps = Array.from(own.value).filter(c => !/[︀-️‍]/.test(c) && !/^[\u{1F3FB}-\u{1F3FF}]$/u.test(c));
+    if (!cps.length) return;
+    const ch = cps[cps.length - 1], [name, script] = lookup(ch);
+    show(ch, name, script); mark(null);
+}
+own.addEventListener('input', e => { if (!e.isComposing) fromInput(); });
+own.addEventListener('compositionend', fromInput);
+own.addEventListener('focus', () => own.select());
+
+openSet(0, true);
+</script>
+</body>
+</html>
