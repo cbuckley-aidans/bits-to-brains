@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bit Depth Lab</title>
+<link rel="icon" type="image/svg+xml" href="bits-to-brains-favicon.svg">
+<style>
+    :root { --navy: #1b1f45; --pink: #ea008a; --grey: #9a9a9a; --line: #e3e4ea; --soft: #f5f5f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--navy); font-family: Helvetica Neue, Helvetica, Arial, sans-serif; letter-spacing: 0.005em; -webkit-font-smoothing: antialiased; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 32px 64px; }
+    header { border-bottom: 6px solid var(--navy); padding-bottom: 16px; }
+    h1 { margin: 0; font-size: 56px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; }
+    h1 span { color: var(--pink); }
+    .sub { margin: 14px 0 0; font-size: 20px; line-height: 1.4; }
+    .step { display: grid; grid-template-columns: 72px 1fr; gap: 24px; padding: 28px 0; border-bottom: 2px solid var(--line); }
+    .num { font-size: 44px; font-weight: 700; color: var(--pink); line-height: 1; }
+    h2 { margin: 0 0 14px; font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey); }
+    button { font: inherit; font-size: 17px; font-weight: 700; letter-spacing: 0.02em; border: 3px solid var(--navy); background: #fff; color: var(--navy);
+        border-radius: 8px; padding: 12px 20px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+    button:hover:not(:disabled) { background: var(--soft); }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+    button:disabled { opacity: .35; cursor: default; }
+    button.pri { background: var(--navy); color: #fff; }
+    button.pri:hover:not(:disabled) { background: #2c3168; }
+    button.pk { background: var(--pink); border-color: var(--pink); color: #fff; }
+    button.pk:hover:not(:disabled) { background: #c90077; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+    .sq { width: 13px; height: 13px; background: currentColor; }
+    .tri { width: 0; height: 0; border-left: 13px solid currentColor; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+    .rec .dot { animation: pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .25; } }
+    .bar { flex: 1; min-width: 160px; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--pink); }
+    .time { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 64px; }
+    .msg { margin: 12px 0 0; font-size: 16px; line-height: 1.4; min-height: 22px; }
+    .msg.err { color: var(--pink); font-weight: 700; }
+    .depth { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+    .big { font-size: 64px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+    .big small { font-size: 26px; font-weight: 700; letter-spacing: 0; }
+    .lv { font-size: 22px; font-weight: 700; }
+    .lv b { color: var(--pink); }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 5px; background: var(--line); margin: 22px 0 6px; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--pink); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--navy); cursor: pointer; }
+    input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--pink); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--navy); cursor: pointer; }
+    .ticks { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--grey); padding: 0 6px; }
+    .presets { margin-top: 16px; }
+    .presets button { padding: 8px 14px; font-size: 15px; }
+    .presets button.on { background: var(--navy); color: #fff; }
+    .views { display: grid; gap: 16px; margin-top: 20px; }
+    .view { border: 3px solid var(--navy); border-radius: 10px; padding: 10px 12px 12px; }
+    .view h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey); }
+    canvas { display: block; width: 100%; height: 110px; touch-action: none; }
+    #cv-all { cursor: pointer; }
+    #cv-zoom { height: 280px; }
+    .vh { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+    .vh h3 { margin: 0; }
+    .view h3 b { color: var(--navy); }
+    .view h3 i { font-style: normal; color: var(--grey); letter-spacing: 0.06em; text-transform: none; font-weight: 600; margin-left: 10px; }
+    .zc { gap: 8px; }
+    .zc button { width: 38px; height: 38px; padding: 0; justify-content: center; font-size: 22px; line-height: 1; }
+    .zc input[type=range] { width: 200px; margin: 0; }
+    .vol { margin-top: 18px; gap: 14px; }
+    .vol label { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--grey); }
+    .vol input[type=range] { width: 260px; margin: 0; }
+    .vol .time { min-width: 48px; }
+    .key { display: flex; gap: 10px; margin-top: 12px; }
+    .key button { font-size: 15px; padding: 8px 14px; border-width: 2px; }
+    .key button::before { content: ''; width: 18px; height: 5px; border-radius: 3px; background: #c9ccd6; }
+    .key button.q::before { background: var(--pink); }
+    .key button[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+    .note { margin-top: 28px; padding: 16px 20px; background: var(--soft); border-left: 6px solid var(--pink); font-size: 15px; line-height: 1.5; }
+    .note b { font-weight: 700; }
+    .cmp { position: fixed; inset: 0; z-index: 50; background: #fff; display: flex; flex-direction: column; gap: 16px; padding: 24px 32px 20px; }
+    .cmp[hidden] { display: none; }
+    .cmp-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-bottom: 6px solid var(--navy); padding-bottom: 12px; }
+    .cmp-top h2 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; text-transform: uppercase; color: var(--navy); }
+    .cmp-top h2 span { color: var(--pink); }
+    .cmp-top .zc .time { min-width: 72px; text-align: right; }
+    .cmp-top .zc #cmpx { width: auto; padding: 0 16px; font-size: 16px; margin-left: 10px; }
+    .cmp-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .cmp-p { border: 3px solid var(--navy); border-radius: 10px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .cmp-p.b { border-color: var(--pink); }
+    .cmp-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .cmp-h .big { font-size: 52px; }
+    .cmp-h .lv { font-size: 20px; }
+    .cmp-p .presets { margin: 0; gap: 8px; }
+    .cmp-p .presets button { padding: 6px 12px; font-size: 14px; border-width: 2px; }
+    .cmp-cv { position: relative; flex: 1; min-height: 160px; }
+    .cmp-cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .cmp-p .pbtn { align-self: flex-start; padding: 8px 16px; font-size: 15px; border-width: 2px; }
+    .cmp-tip { margin: 0; background: var(--navy); color: #fff; border-radius: 10px; padding: 14px 20px; font-size: 20px; font-weight: 700; line-height: 1.5; }
+    .cmp-tip kbd { display: inline-block; padding: 0 8px; margin: 0 2px; border: 2px solid #fff; border-radius: 5px; font: inherit; font-size: 16px; line-height: 24px; }
+    @media (max-width: 680px) { .step { grid-template-columns: 1fr; gap: 8px; } h1 { font-size: 40px; } .zc input[type=range], .vol input[type=range] { width: 140px; } }
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Bit depth <span>lab</span></h1>
+        <p class="sub">Record a short sound, then hear it stored with fewer bits.</p>
+    </header>
+
+    <section class="step">
+        <div class="num">01</div>
+        <div>
+            <h2>Record</h2>
+            <div class="row">
+                <button class="pk" id="rec"><span class="dot"></span><span id="recl">Record</span></button>
+                <div class="bar"><i id="recbar"></i></div>
+                <span class="time" id="rect">0.0 / 5 s</span>
+            </div>
+            <p class="msg" id="msg">Press record and speak, sing or clap for up to 5 seconds.</p>
+        </div>
+    </section>
+
+    <section class="step">
+        <div class="num">02</div>
+        <div>
+            <h2>Choose a bit depth</h2>
+            <div class="depth">
+                <div class="big" id="bits">4 <small>bits</small></div>
+                <div class="lv"><b id="levels">16</b> levels per sample</div>
+            </div>
+            <input type="range" id="slider" min="1" max="16" step="1" value="4" aria-label="Bit depth">
+            <div class="ticks"><span>1</span><span>4</span><span>8</span><span>12</span><span>16</span></div>
+            <div class="row presets" id="presets"></div>
+        </div>
+    </section>
+
+    <section class="step">
+        <div class="num">03</div>
+        <div>
+            <h2>Listen</h2>
+            <div class="row">
+                <button class="pri" id="play" disabled><span class="tri"></span><span id="playl">Play at 4 bits</span></button>
+                <button id="orig" disabled><span class="tri"></span>Play original</button>
+                <button id="stop" disabled><span class="sq"></span>Stop</button>
+                <button id="cmpbtn" disabled>Compare side by side</button>
+            </div>
+            <div class="row vol">
+                <label for="vol">Volume</label>
+                <input type="range" id="vol" min="0" max="100" step="1" value="15">
+                <span class="time" id="volv">15%</span>
+            </div>
+            <p class="msg">Playback loops. Move the bit depth slider while it plays to hear the change.</p>
+            <div class="views">
+                <div class="view"><h3>Whole recording<i>Click or drag to choose where to zoom</i></h3><canvas id="cv-all"></canvas></div>
+                <div class="view">
+                    <div class="vh">
+                        <h3>Close up: <b id="zlbl">500 ms</b></h3>
+                        <div class="row zc">
+                            <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+                            <input type="range" id="zoom" min="0" max="8" step="1" value="0" aria-label="Zoom">
+                            <button type="button" id="zin" aria-label="Zoom in">+</button>
+                        </div>
+                    </div>
+                    <canvas id="cv-zoom"></canvas>
+                </div>
+            </div>
+            <div class="key"><button type="button" id="showo" aria-pressed="true">Original</button><button type="button" class="q" id="showq" aria-pressed="true">Stored at this bit depth</button></div>
+        </div>
+    </section>
+
+</main>
+
+<div class="cmp" id="cmp" hidden role="dialog" aria-modal="true" aria-label="Compare bit depths">
+    <div class="cmp-top">
+        <h2>Compare <span>bit depths</span></h2>
+        <div class="row zc">
+            <span class="time" id="czl">500 ms</span>
+            <button type="button" id="czout" aria-label="Zoom out">&minus;</button>
+            <button type="button" id="czin" aria-label="Zoom in">+</button>
+            <button type="button" id="cmpx">Close</button>
+        </div>
+    </div>
+    <div class="cmp-grid">
+        <div class="cmp-p a" data-side="a">
+            <div class="cmp-h"><div class="big"></div><div class="lv"><b></b> levels per sample</div></div>
+            <div class="row presets"></div>
+            <div class="cmp-cv"><canvas></canvas></div>
+            <button type="button" class="pbtn"><span class="tri"></span><span>Play</span></button>
+        </div>
+        <div class="cmp-p b" data-side="b">
+            <div class="cmp-h"><div class="big"></div><div class="lv"><b></b> levels per sample</div></div>
+            <div class="row presets"></div>
+            <div class="cmp-cv"><canvas></canvas></div>
+            <button type="button" class="pbtn"><span class="tri"></span><span>Play</span></button>
+        </div>
+    </div>
+    <p class="cmp-tip">Take a screenshot (<kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>), then paste it into your Stile lesson (<kbd>Ctrl</kbd> + <kbd>V</kbd>).</p>
+</div>
+
+<script>
+(() => {
+    'use strict';
+    const MAX_SEC = 5, ZOOMS = [500, 200, 100, 50, 20, 10, 5, 2, 1];
+    const volGain = v => 0.5 * Math.pow(v / 100, 2);
+    const $ = id => document.getElementById(id);
+    const recBtn = $('rec'), recL = $('recl'), recBar = $('recbar'), recT = $('rect'), msg = $('msg');
+    const slider = $('slider'), bitsEl = $('bits'), levelsEl = $('levels'), presets = $('presets');
+    const playBtn = $('play'), playL = $('playl'), origBtn = $('orig'), stopBtn = $('stop');
+    const cmpBtn = $('cmpbtn'), cmpEl = $('cmp');
+    const cvAll = $('cv-all'), cvZoom = $('cv-zoom'), vol = $('vol'), volV = $('volv'), zoom = $('zoom'), zlbl = $('zlbl');
+
+    let ctx = null, out = null, master = null, stream = null, recorder = null, chunks = [], recTimer = 0, recStart = 0;
+    let original = null, cache = {}, source = null, playing = null, startedAt = 0, raf = 0;
+
+    const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
+    const bits = () => +slider.value;
+
+    function audio() {
+        if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -18; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.2;
+            const gain = ctx.createGain(); gain.gain.value = volGain(+vol.value);
+            comp.connect(gain); gain.connect(ctx.destination);
+            out = comp; master = gain;
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+    }
+
+    function releaseMic() {
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    }
+
+    async function startRec() {
+        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+            say('This browser cannot record here. Open the page over https, or from a file on your computer, in an up-to-date browser.', true);
+            return;
+        }
+        stopPlay();
+        audio();
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false });
+        } catch (e) {
+            releaseMic();
+            if (e.name === 'NotAllowedError') say('Microphone access was blocked. Allow it using the icon in the address bar, then try again.', true);
+            else if (e.name === 'NotFoundError') say('No microphone was found.', true);
+            else say('The microphone could not be started.', true);
+            return;
+        }
+        chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        recorder.onstop = finishRec;
+        recorder.start();
+        recStart = performance.now();
+        recBtn.classList.add('rec'); recL.textContent = 'Stop recording';
+        say('Recording...');
+        const tick = () => {
+            const s = Math.min(MAX_SEC, (performance.now() - recStart) / 1000);
+            recBar.style.width = (s / MAX_SEC * 100) + '%';
+            recT.textContent = s.toFixed(1) + ' / ' + MAX_SEC + ' s';
+            if (s >= MAX_SEC) stopRec(); else recTimer = requestAnimationFrame(tick);
+        };
+        recTimer = requestAnimationFrame(tick);
+    }
+
+    function stopRec() {
+        cancelAnimationFrame(recTimer);
+        if (recorder && recorder.state !== 'inactive') recorder.stop();
+        releaseMic();
+        recBtn.classList.remove('rec'); recL.textContent = 'Record again';
+    }
+
+    async function finishRec() {
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        chunks = []; recorder = null;
+        try {
+            const buf = await blob.arrayBuffer();
+            const decoded = await new Promise((res, rej) => {
+                const p = ctx.decodeAudioData(buf, res, rej);
+                if (p && p.then) p.then(res, rej);
+            });
+            prepare(decoded);
+        } catch (e) {
+            say('That recording could not be read. Please try again.', true);
+        }
+    }
+
+    function prepare(buf) {
+        const n = buf.length, mono = new Float32Array(n);
+        for (let c = 0; c < buf.numberOfChannels; c++) {
+            const d = buf.getChannelData(c);
+            for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels;
+        }
+        let mean = 0;
+        for (let i = 0; i < n; i++) mean += mono[i] / n;
+        let peak = 0;
+        for (let i = 0; i < n; i++) { mono[i] -= mean; peak = Math.max(peak, Math.abs(mono[i])); }
+        const g = Math.min(10, peak > 0 ? 0.9 / peak : 1);
+        for (let i = 0; i < n; i++) mono[i] *= g;
+        original = { data: mono, rate: buf.sampleRate }; zoomAt = -1;
+        cache = {};
+        [playBtn, origBtn, cmpBtn].forEach(b => b.disabled = false);
+        say(peak < 0.02 ? 'That was very quiet. Try again closer to the microphone.' : `Recorded ${(n / buf.sampleRate).toFixed(1)} seconds. Choose a bit depth and press play.`, peak < 0.02);
+        draw();
+    }
+
+    /* 2^b evenly spaced levels spanning the recording's full height (peak 0.9) */
+    const PEAK = 0.9, lvl = (k, L) => (-1 + 2 * k / (L - 1)) * PEAK;
+    function quantised(b) {
+        if (cache[b]) return cache[b];
+        const L = 2 ** b, src = original.data, q = new Float32Array(src.length);
+        for (let i = 0; i < src.length; i++) {
+            const v = Math.max(-1, Math.min(1, src[i] / PEAK));
+            q[i] = lvl(Math.round((v + 1) / 2 * (L - 1)), L);
+        }
+        return (cache[b] = q);
+    }
+
+    function bufferFor(kind) {
+        const data = kind === 'orig' ? original.data : quantised(typeof kind === 'number' ? kind : bits());
+        const b = audio().createBuffer(1, data.length, original.rate);
+        b.copyToChannel ? b.copyToChannel(data, 0) : b.getChannelData(0).set(data);
+        return b;
+    }
+
+    function play(kind, offset = 0) {
+        if (!original) return;
+        audio();
+        if (source) { source.onended = null; try { source.stop(); } catch (e) {} }
+        source = ctx.createBufferSource();
+        source.buffer = bufferFor(kind); source.loop = true;
+        source.connect(out); source.start(0, offset);
+        startedAt = ctx.currentTime - offset; playing = kind; syncCmpBtns();
+        stopBtn.disabled = false;
+        playBtn.classList.toggle('pk', kind === 'q'); playBtn.classList.toggle('pri', kind !== 'q');
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(loopDraw);
+    }
+
+    function stopPlay() {
+        if (source) { try { source.stop(); } catch (e) {} source.disconnect(); source = null; }
+        playing = null; stopBtn.disabled = true; cmpPlaying = null; syncCmpBtns();
+        playBtn.classList.remove('pk'); playBtn.classList.add('pri');
+        cancelAnimationFrame(raf); if (original) draw();
+    }
+
+    const pos = () => playing ? ((ctx.currentTime - startedAt) % (original.data.length / original.rate)) : -1;
+
+    function setBits() {
+        const b = bits();
+        bitsEl.innerHTML = `${b} <small>bit${b > 1 ? 's' : ''}</small>`;
+        levelsEl.textContent = (2 ** b).toLocaleString('en-AU');
+        playL.textContent = `Play at ${b} bit${b > 1 ? 's' : ''}`;
+        presets.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.b === b));
+        if (playing === 'q') play('q', pos());
+        else if (original) draw();
+    }
+
+    function sizeCanvas(cv) {
+        const r = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+        if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+        const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
+        return { c, w, h };
+    }
+
+    function drawAll() {
+        const { c, w, h } = sizeCanvas(cvAll), src = original.data, q = quantised(bits()), n = src.length, mid = h / 2;
+        c.fillStyle = '#e3e4ea'; c.fillRect(0, mid - 0.5, w, 1);
+        [[src, '#c9ccd6', showO], [q, '#ea008a', showQ]].forEach(([d, col, on], k) => {
+            if (!on) return;
+            c.fillStyle = col;
+            for (let x = 0; x < w; x++) {
+                const a = Math.floor(x / w * n), z = Math.max(a + 1, Math.floor((x + 1) / w * n));
+                let lo = 1, hi = -1;
+                for (let i = a; i < z; i++) { if (d[i] < lo) lo = d[i]; if (d[i] > hi) hi = d[i]; }
+                const s = k ? 0.42 : 0.46;
+                c.fillRect(x, mid - hi * h * s, 1, Math.max(1, (hi - lo) * h * s));
+            }
+            c.globalAlpha = 0.85;
+        });
+        c.globalAlpha = 1;
+        const zs = zoomStart(), zw = Math.max(2, zoomLen() / n * w);
+        c.fillStyle = 'rgba(27,31,69,.10)'; c.fillRect(zs / n * w, 0, zw, h);
+        c.strokeStyle = '#1b1f45'; c.lineWidth = 2; c.strokeRect(zs / n * w + 1, 1, zw - 2, h - 2);
+        const p = pos();
+        if (p >= 0) { c.fillStyle = '#1b1f45'; c.fillRect(p / (n / original.rate) * w, 0, 2, h); }
+    }
+
+    let zoomAt = 0, showO = true, showQ = true, cmpOpen = false, cmpPlaying = null;
+    const cmpBits = { a: 2, b: 8 }, panels = {};
+    const zoomLen = () => Math.max(8, Math.round(original.rate * ZOOMS[+zoom.value] / 1000));
+    function zoomStart() { const len = zoomLen(); return Math.max(0, Math.min(original.data.length - len, zoomAt - (len >> 1))); }
+    function drawZoom() { drawZoomOn(cvZoom, bits()); if (cmpOpen) drawCmp(); }
+    function drawZoomOn(cv, b) {
+        const { c, w, h } = sizeCanvas(cv), src = original.data, q = quantised(b), L = 2 ** b;
+        const len = zoomLen(), s0 = zoomStart(), gut = L <= 16 ? 30 + b * 9 : 0, pw = w - gut;
+        const Y = v => h / 2 - v * h * 0.5, X = i => gut + i / (len - 1) * pw;
+        if (L <= 64) {
+            c.strokeStyle = '#e3e4ea'; c.lineWidth = 1;
+            c.fillStyle = '#1b1f45'; c.font = '700 12px Helvetica Neue, Helvetica, Arial, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
+            for (let k = 0; k < L; k++) {
+                const y = Math.round(Y(lvl(k, L))) + 0.5;
+                c.beginPath(); c.moveTo(gut, y); c.lineTo(w, y); c.stroke();
+                if (gut) c.fillText(k.toString(2).padStart(b, '0'), gut - 8, y);
+            }
+        }
+        if (showO) {
+            c.lineWidth = 2.5; c.strokeStyle = '#c9ccd6'; c.beginPath();
+            for (let i = 0; i < len; i++) { const x = X(i), y = Y(src[s0 + i]); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+            c.stroke();
+        }
+        if (!showQ) return;
+        c.lineWidth = 2.5; c.strokeStyle = '#ea008a'; c.beginPath();
+        for (let i = 0; i < len; i++) { const x = X(i), y = Y(q[s0 + i]); if (i) { c.lineTo(x, Y(q[s0 + i - 1])); c.lineTo(x, y); } else c.moveTo(x, y); }
+        c.stroke();
+        if (pw / len >= 6) {
+            const r = Math.min(5, pw / len / 3);
+            c.fillStyle = '#ea008a';
+            for (let i = 0; i < len; i++) { c.beginPath(); c.arc(X(i), Y(q[s0 + i]), r, 0, Math.PI * 2); c.fill(); }
+        }
+    }
+
+    function draw() {
+        if (!original) return;
+        if (!playing && zoomAt < 0) {
+            let best = 0, bi = 0; const d = original.data;
+            for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > best) { best = Math.abs(d[i]); bi = i; }
+            zoomAt = bi;
+        }
+        drawAll(); drawZoom();
+    }
+    function loopDraw() {
+        if (!playing) return;
+        zoomAt = Math.floor(pos() * original.rate);
+        drawAll(); drawZoom();
+        raf = requestAnimationFrame(loopDraw);
+    }
+
+    [1, 2, 3, 4, 8, 16].forEach(b => {
+        const x = document.createElement('button'); x.type = 'button'; x.dataset.b = b; x.textContent = b + (b > 1 ? ' bits' : ' bit');
+        x.onclick = () => { slider.value = b; setBits(); };
+        presets.appendChild(x);
+    });
+    recBtn.onclick = () => (recorder ? stopRec() : startRec());
+    playBtn.onclick = () => play('q', playing ? pos() : 0);
+    origBtn.onclick = () => play('orig', playing ? pos() : 0);
+    stopBtn.onclick = stopPlay;
+    slider.oninput = setBits;
+    window.addEventListener('resize', () => { if (original) draw(); });
+    const tog = (btn, set) => btn.onclick = () => { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on); set(on); if (original) draw(); };
+    tog($('showo'), v => showO = v); tog($('showq'), v => showQ = v);
+    vol.oninput = () => { volV.textContent = vol.value + '%'; if (master) master.gain.setTargetAtTime(volGain(+vol.value), ctx.currentTime, 0.03); };
+    const setZoom = v => { zoom.value = Math.max(0, Math.min(ZOOMS.length - 1, v)); zlbl.textContent = $('czl').textContent = ZOOMS[+zoom.value] + ' ms'; if (original) draw(); };
+    $('czin').onclick = () => setZoom(+zoom.value + 1);
+    $('czout').onclick = () => setZoom(+zoom.value - 1);
+
+    /* ---------- side by side comparison ---------- */
+    function syncCmpBtns() {
+        Object.keys(panels).forEach(k => {
+            const on = cmpPlaying === k && playing !== null;
+            panels[k].play.lastChild.textContent = on ? 'Stop' : 'Play';
+            panels[k].play.firstChild.className = on ? 'sq' : 'tri';
+            panels[k].play.classList.toggle('pk', on);
+        });
+    }
+    function drawCmp() { Object.keys(panels).forEach(k => drawZoomOn(panels[k].cv, cmpBits[k])); }
+    function setSide(k, b) {
+        cmpBits[k] = b;
+        const P = panels[k];
+        P.big.innerHTML = `${b} <small>bit${b > 1 ? 's' : ''}</small>`;
+        P.lv.textContent = (2 ** b).toLocaleString('en-AU');
+        P.pre.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.b === b));
+        if (cmpPlaying === k && playing !== null) { play(b, pos()); cmpPlaying = k; syncCmpBtns(); }
+        if (original && cmpOpen) drawZoomOn(P.cv, b);
+    }
+    cmpEl.querySelectorAll('.cmp-p').forEach(el => {
+        const k = el.dataset.side;
+        panels[k] = { cv: el.querySelector('canvas'), big: el.querySelector('.big'), lv: el.querySelector('.lv b'), pre: el.querySelector('.presets'), play: el.querySelector('.pbtn') };
+        [1, 2, 3, 4, 8, 16].forEach(b => {
+            const x = document.createElement('button'); x.type = 'button'; x.dataset.b = b; x.textContent = b + (b > 1 ? ' bits' : ' bit');
+            x.onclick = () => setSide(k, b);
+            panels[k].pre.appendChild(x);
+        });
+        panels[k].play.onclick = () => {
+            if (cmpPlaying === k && playing !== null) { stopPlay(); return; }
+            play(cmpBits[k], playing ? pos() : 0); cmpPlaying = k; syncCmpBtns();
+        };
+        setSide(k, cmpBits[k]);
+    });
+    let lastFocus = null;
+    function openCmp() {
+        if (!original) return;
+        lastFocus = document.activeElement;
+        cmpOpen = true; cmpEl.hidden = false; document.body.style.overflow = 'hidden';
+        requestAnimationFrame(() => { drawCmp(); $('cmpx').focus(); });
+    }
+    function closeCmp() {
+        if (cmpPlaying) stopPlay();
+        cmpOpen = false; cmpEl.hidden = true; document.body.style.overflow = '';
+        if (lastFocus) lastFocus.focus();
+    }
+    cmpBtn.onclick = openCmp;
+    $('cmpx').onclick = closeCmp;
+    document.addEventListener('keydown', e => { if (cmpOpen && e.key === 'Escape') closeCmp(); });
+    window.addEventListener('resize', () => { if (cmpOpen && original) drawCmp(); });
+    zoom.oninput = () => setZoom(+zoom.value);
+    $('zin').onclick = () => setZoom(+zoom.value + 1);
+    $('zout').onclick = () => setZoom(+zoom.value - 1);
+    cvZoom.addEventListener('wheel', e => { if (!original) return; e.preventDefault(); setZoom(+zoom.value + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+    let scrub = false;
+    const pick = (e, seek) => {
+        if (!original) return;
+        const r = cvAll.getBoundingClientRect(), t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+        zoomAt = Math.floor(t * original.data.length);
+        if (playing && seek) play(playing, t * original.data.length / original.rate); else if (!playing) draw();
+    };
+    cvAll.addEventListener('pointerdown', e => { scrub = true; cvAll.setPointerCapture(e.pointerId); pick(e, true); });
+    cvAll.addEventListener('pointermove', e => { if (scrub) pick(e, false); });
+    cvAll.addEventListener('pointerup', e => { if (scrub) pick(e, true); scrub = false; });
+    cvAll.addEventListener('pointercancel', () => scrub = false);
+    window.addEventListener('pagehide', () => { stopRec(); stopPlay(); releaseMic(); original = null; cache = {}; if (ctx) ctx.close(); });
+    setBits();
+})();
+</script>
+</body>
+</html>
